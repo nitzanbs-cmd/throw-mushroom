@@ -1,0 +1,56 @@
+// התכונות שנשלפות במשחק. q = הטקסט הגדול על המסך
+const TRAITS = {
+  pores:   'צינורות ונקבים מתחת לכובע',
+  net:     'שקעים כמו רשת',
+  teeth:   'שיניים מתחת לכובע',
+  free:    'דפים חופשיים, לא נוגעים ברגל',
+  decur:   'דפים גולשים לרגל',
+  ring:    'טבעת על הרגל',
+  volva:   'נרתיק בבסיס הרגל',
+  bulb:    'בסיס בולבוסי',
+  mesh:    'רגל מרושתת',
+  scales:  'קשקשים גדולים על הכובע',
+  slime:   'כובע רירי ודביק',
+  funnel:  'כובע משפכני',
+  ball:    'כדור או פקעת',
+  star:    'כוכב',
+  cup:     'גביע',
+  ear:     'אוזן',
+  powder:  'הופכת לאבקה',
+  milk:    'מפרישה טיפות נוזל',
+  blue:    'מכחילה או מוריקה',
+  yellow:  'מצהיבה',
+  wood:    'גדלה על עץ',
+};
+
+// שמות ותכונות לפי mushrooms.org.il (מינים נפוצים + קערית נאה). id = מספר הדף באתר.
+// art = איור זמני: צורה, צבע כובע, צבע הינומית, צבע רגל.
+// photos: [{ src: 'img/716a.jpg', credit: '...' }, { src: 'img/716b.jpg', credit: '...' }]  = two real pictures instead of the drawing
+const M = (id, he, la, t, ...art) => ({ id, he, la, t: t.split(' '), art });
+const MUSHROOMS = [
+  M(716, 'אורניה ים-תיכונית', 'Suillus mediterraneensis', 'pores slime', 'convex', '#c98a3a', '#ead04f', '#efe0a0'),
+  M(378, 'נטופה ערבה', 'Lactarius deliciosus', 'decur funnel milk blue', 'funnel', '#e88a3c', '#f0a050', '#eda55f'),
+  M(771, 'נרתיקנית נאה-דביקה', 'Volvopluteus gloiocephalus', 'free volva slime', 'convex', '#d9d2c4', '#d99a8c', '#f1ece0'),
+  M(836, 'נטופה ים-תיכונית', 'Lactarius mediterraneensis', 'decur funnel milk yellow', 'funnel', '#ecd48a', '#f3e8c8', '#f0e2b4'),
+  M(130, 'קמרונית אדמדמה', 'Chroogomphus mediterraneus', 'decur slime', 'convex', '#b4522f', '#c9703f', '#c97646'),
+  M(43, 'פקועה מצהיבה', 'Agaricus xanthodermus', 'free ring bulb yellow', 'flat', '#f3efe6', '#a5796e', '#f5f1e6'),
+  M(85, 'גושית ארד', 'Boletus aereus', 'pores mesh', 'convex', '#5a3a26', '#efe6cc', '#b98d5f'),
+  M(110, 'גושית שטן', 'Rubroboletus satanas', 'pores mesh bulb blue', 'convex', '#d6cfbf', '#c93a26', '#d9583a'),
+  M(566, 'פינית מבאישה', 'Phallus impudicus', 'net', 'phallus', '#6a7440', '#4f5a2c', '#f3efe2'),
+  M(163, 'כישורית מרושתת', 'Colus hirudinosus', 'net ball', 'cage', '#d9472b', '#8e2a1a', '#e9845c'),
+  M(433, 'אבקית רכה', 'Lycoperdon molle', 'ball powder', 'ball', '#cbb898', '#8d7350', '#ddd0b8'),
+  M(319, 'שיננית שטוחה', 'Hydnum repandum', 'teeth scales', 'flat', '#e8bf85', '#f1d5a8', '#f3e3c6'),
+  M(48, 'אמנית ביצתית', 'Amanita ovoidea', 'free volva ring bulb', 'convex', '#f6f3ea', '#f3ecda', '#f7f3e8'),
+  M(74, 'אזנונית מעורקת', 'Auricularia auricula-judae', 'ear wood', 'ear', '#8a4a38', '#6d3428', '#8a4a38'),
+  M(80, 'כלונסית מעוצה', 'Battarrea phalloides', 'volva powder', 'smallcap', '#a86a3c', '#8a4f28', '#a5876a'),
+  M(127, 'ירוקת-דפים קיצית', 'Chlorophyllum molybdites', 'free ring bulb scales', 'flat', '#efe9da', '#a9b58a', '#ece5d6'),
+  M(180, 'דיואיתית מצויצת', 'Coprinus comatus', 'free ring scales', 'tall', '#f2ece0', '#3a3230', '#f7f3ea'),
+  M(409, 'אחלמית סגולה', 'Lepista nuda', 'free', 'convex', '#8d6aa8', '#a887bf', '#b096c4'),
+  M(446, 'שמשיינית קלופת-שוליים', 'Macrolepiota excoriata', 'free ring bulb scales', 'flat', '#e6d9c0', '#f5efe0', '#eee4d0'),
+  M(485, 'גמצוצית חרוטית', 'Morchella conica', 'net', 'morel', '#7a5e40', '#4a3626', '#f0e8d6'),
+  M(523, 'טבורית הזית', 'Omphalotus olearius', 'decur funnel wood', 'funnel', '#de6a1e', '#f0962e', '#e6832a'),
+  M(578, 'פסיפסית חולות', 'Pisolithus arrhizus', 'ball powder', 'club', '#a5763c', '#5e3d1e', '#7d5530'),
+  M(686, 'שסועית מצויה', 'Schizophyllum commune', 'ear wood', 'fan', '#e2ddd2', '#b3a59c', '#e2ddd2'),
+  M(688, 'עורית ים-תיכונית', 'Scleroderma meridionale', 'ball star powder', 'star', '#dba940', '#4a3a40', '#dfc88a'),
+  M(684, 'קערית נאה', 'Sarcosphaera coronaria', 'cup star', 'cup', '#ece4d4', '#a87ab0', '#ece4d4'),
+];
