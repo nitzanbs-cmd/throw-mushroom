@@ -28,13 +28,26 @@ const show = id => ['home', 'lobby', 'game', 'book'].forEach(s => $(s).hidden = 
 const nameOf = id => (G.players.find(p => p.id === id) || {}).name || '';
 const he = c => sp(c).he;
 // The host's phone remembers how far each list got, also between games, so a joke returns only after its whole list was used.
-// The place in the list travels with the round, so everyone sees the same joke.
-const joke = (list, n = G.jk) => list[(Number.isInteger(n) && n > 0 ? n : 0) % list.length];
+// The choice travels with the round, so everyone sees the same joke: a place in our own list, or the id of an approved joke
+// from the players. Only the id is sent, so a joke that was not approved can never appear.
+const KIND = ['wait', 'oops', 'none', 'end', 'trait'];
+const ours = (kind, t) => kind === 'trait' ? JOKES.trait[t] : JOKES[kind];
+function joke(kind) {
+  const v = (G.j || {})[kind], list = ours(kind, G.trait), x = typeof v === 'string' && EXTRA.find(x => x.id === v);
+  return x ? x.text : list[(Number.isInteger(v) && v > 0 ? v : 0) % list.length];
+}
 function nextJokes(trait) {
-  const c = store.get('jokes') || { all: Math.floor(Math.random() * 1000), t: {} };
-  c.all++; c.t[trait] = (Number.isInteger(c.t[trait]) ? c.t[trait] : Math.floor(Math.random() * 10)) + 1;
-  store.set('jokes', c);
-  return { jk: c.all, jt: c.t[trait] };
+  const c = store.get('jokes2') || {}, j = {};
+  for (const kind of KIND) {
+    const key = kind === 'trait' ? 't.' + trait : kind, list = ours(kind, trait), more = EXTRA.filter(x => x.kind === kind && (kind !== 'trait' || x.trait === trait));
+    const n = c[key] = (Number.isInteger(c[key]) ? c[key] : Math.floor(Math.random() * list.length)) + 1, at = n % (list.length + more.length);
+    j[kind] = at < list.length ? at : more[at - list.length].id;
+    const news = kind === 'wait' || kind === 'trait' ? more.filter(x => !(c.seen || []).includes(x.id)) : [];
+    if (news.length && Math.random() < .5) j[kind] = news[0].id;            // a newly approved joke does not wait for its turn in the list
+    if (typeof j[kind] === 'string' && news.some(x => x.id === j[kind])) c.seen = [...(c.seen || []), j[kind]].slice(-500);
+  }
+  store.set('jokes2', c);
+  return { j };
 }
 const the = w => w.includes('-') ? w.replace('-', '-ה') : 'ה' + w;   // האורניה, but ירוקת-הדפים
 const flew = x => {
@@ -134,6 +147,7 @@ function apply(s) {
   if (s.phase === 'race' && (seen !== k || !s.res && goAt === 0 && !revealTimer)) {
     seen = k; goAt = 0; thrown = null; clearTimeout(revealTimer);
     if ($('end').open) $('end').close();
+    if ($('tell').open) $('tell').close();                          // what was written stays in the form
     revealTimer = setTimeout(() => { revealTimer = 0; goAt = performance.now(); beep(720, .12); buzz(60); draw(); }, s.wait);
   }
   if (s.phase === 'result' || s.phase === 'end') {
@@ -220,22 +234,22 @@ function draw(prev) {
     fan.replaceWith(card); s.append(tag); s.classList.add(kind);
   });
   const bottom = G.players[at], left = G.hands[bottom.id].length;
-  const funny = G.phase !== 'race' && joke(JOKES.trait[G.trait], G.jt);
+  const funny = G.phase !== 'race' && joke('trait');
   $('mine').classList.toggle('joke', !!funny);
   $('mine').textContent = funny || `${bottom.name} · ${left === 1 ? 'קלף אחרון!' : left + ' קלפים'}`;
   const say = (s, k, b, t) => { $('call').dataset.s = s; $('kick').textContent = k; $('big').textContent = b; $('sub').textContent = t; };
   if (net && !online) return say('', '', 'מתחברים מחדש…', '');
   const inGame = !!G.hands[me.id], q = TRAITS[G.trait];
   if (G.phase === 'race') {
-    if (!goAt) say('', `סיבוב ${G.round}`, 'היכון…', inGame ? joke(JOKES.wait) :'המשחק כבר התחיל, אפשר לצפות');
+    if (!goAt) say('', `סיבוב ${G.round}`, 'היכון…', inGame ? joke('wait') :'המשחק כבר התחיל, אפשר לצפות');
     else if (thrown !== null) say('thrown', q, he(thrown) + ' באוויר!', 'רגע, בודקים מי היה ראשון');
     else if (performance.now() - goAt >= LIMIT) say('', q, 'נגמר הזמן!', '');
     else say('go', '', q, inGame ? 'נוגעים בפטרייה מתאימה' : 'המשחק כבר התחיל, אפשר לצפות');
   } else {
     const { win, late, wrong } = G.res, bits = win ? [he(win.card)] : [];
-    for (const w of wrong) bits.push(`טעות של ${nameOf(w.id)}: ${he(w.card)}. ${joke(JOKES.oops)}`);
+    for (const w of wrong) bits.push(`טעות של ${nameOf(w.id)}: ${he(w.card)}. ${joke('oops')}`);
     if (late.length) bits.push(`מאוחר מדי: ${late.map(x => nameOf(x.id)).join(', ')}`);
-    if (!win && !wrong.length) bits.push(joke(JOKES.none));
+    if (!win && !wrong.length) bits.push(joke('none'));
     say('', q, win ? flew(win) : wrong.length ? 'אף אחד לא נפטר מקלף' : 'נגמר הזמן!', bits.join(' · '));
   }
 }
@@ -245,7 +259,7 @@ function finish() {
   $('ewho').textContent = `ניצחון ל${/^[א-ת]/.test(rank[0].name) ? '' : '־'}${rank[0].name}!`;
   $('etable').replaceChildren(...rank.map(p => { const li = document.createElement('li'), n = G.hands[p.id].length; [p.name, n === 0 ? 'בלי קלפים' : n === 1 ? 'נשאר קלף אחד' : `נשארו ${n} קלפים`].forEach(t => { const s = document.createElement('span'); s.textContent = t; li.append(s); }); return li; }));
   $('again').hidden = !isHost(); $('emsg').textContent = isHost() ? '' : `${nameOf(G.host)} יכול/ה להתחיל עוד משחק.`;
-  $('ejoke').textContent = joke(JOKES.end);
+  $('ejoke').textContent = joke('end');
   if (!$('end').open) { $('end').showModal(); party(); }
 }
 /* mushrooms fly all over the screen for as long as the end window is open */
