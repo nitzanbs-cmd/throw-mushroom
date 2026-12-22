@@ -63,8 +63,9 @@ function commit(patch) {
 }
 const active = () => { const here = new Set(present().map(([id]) => id)); return G.players.filter(p => p.bot || here.has(p.id)); };
 
-function startGame() {
-  const bots = solo ? ['פרימורדיה', 'נבג', 'תפטיר'].map((name, i) => ({ id: 'bot' + i, name, g: i ? 'm' : 'f', bot: true })) : [];
+const BOTS = ['פרימורדיה', 'נבג', 'תפטיר'].map((name, i) => ({ id: 'bot' + i, name, g: i ? 'm' : 'f', bot: true }));
+function startGame() {                                                // the computer fills every free seat, up to MAX
+  const bots = BOTS.map(b => ({ ...b }));
   const players = [...present().map(([id, p]) => ({ id, name: p.name, g: p.g })), ...bots].slice(0, MAX), n = players.length;
   const deck = shuffle([...Array(CARDS).keys()]), size = n <= 5 ? 7 : n === 6 ? 6 : 5, hands = {};
   for (const p of players) hands[p.id] = deck.splice(0, size);
@@ -315,9 +316,10 @@ function drawLobby() {
   if (!net) return;
   if (G && G.phase === 'lobby' && $('lobby').hidden) show('lobby');
   const l = present();
-  $('who').replaceChildren(...l.map(([id, p]) => { const li = document.createElement('li'); li.textContent = p.name + (id === me.id ? ' (אני)' : ''); return li; }));
-  $('start').hidden = !isHost(); $('start').disabled = !online || l.length < 2;
-  $('lobbymsg').textContent = !online ? 'מתחברים…' : !G ? 'מחפשים את החדר. אם זה נמשך, כדאי לבדוק את הקוד.' : isHost() ? (l.length < 2 ? 'אפשר להתחיל כשמצטרף עוד מישהו.' : l.length > MAX ? `משחקים עד ${MAX}. האחרונים שנכנסו יחכו.` : '') : 'מי שפתח את החדר מתחיל את המשחק.';
+  const free = Math.max(0, MAX - l.length), row = (t, bot) => { const li = document.createElement('li'); li.textContent = t; if (bot) li.className = 'bot'; return li; };
+  $('who').replaceChildren(...l.map(([id, p]) => row(p.name + (id === me.id ? ' (אני)' : ''))), ...(G && online ? BOTS.slice(0, free).map(b => row(b.name + ' (מחשב)', true)) : []));
+  $('start').hidden = !isHost(); $('start').disabled = !online;
+  $('lobbymsg').textContent = !online ? 'מתחברים…' : !G ? 'מחפשים את החדר. אם זה נמשך, כדאי לבדוק את הקוד.' : isHost() ? (l.length > MAX ? `משחקים עד ${MAX}. האחרונים שנכנסו יחכו.` : free ? 'מתחילים אחרי שכל החברים נכנסו. במקומות הפנויים ישחק המחשב.' : '') : 'מי שפתח את החדר מתחיל את המשחק.';
 }
 $('start').onclick = () => { if (isHost()) startGame(); };
 $('copy').onclick = async () => { try { await navigator.clipboard.writeText(link()); $('copy').textContent = 'הועתק'; } catch { $('copy').textContent = link(); } setTimeout(() => $('copy').textContent = 'העתקת הקישור', 2500); };
