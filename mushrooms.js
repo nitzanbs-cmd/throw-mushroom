@@ -13,7 +13,6 @@ const TRAITS = {
   slime:   'כובע רירי ודביק',
   funnel:  'כובע משפכני',
   ball:    'כדור או פקעת',
-  star:    'כוכב',
   cup:     'גביע',
   ear:     'אוזן',
   powder:  'הופכת לאבקה',
@@ -51,6 +50,6 @@ const MUSHROOMS = [
   M(523, 'טבורית הזית', 'Omphalotus olearius', 'decur funnel wood', 'funnel', '#de6a1e', '#f0962e', '#e6832a'),
   M(578, 'פסיפסית חולות', 'Pisolithus arrhizus', 'ball powder', 'club', '#a5763c', '#5e3d1e', '#7d5530'),
   M(686, 'שסועית מצויה', 'Schizophyllum commune', 'ear wood', 'fan', '#e2ddd2', '#b3a59c', '#e2ddd2'),
-  M(688, 'עורית ים-תיכונית', 'Scleroderma meridionale', 'ball star powder', 'star', '#dba940', '#4a3a40', '#dfc88a'),
-  M(684, 'קערית נאה', 'Sarcosphaera coronaria', 'cup star', 'cup', '#ece4d4', '#a87ab0', '#ece4d4'),
+  M(688, 'עורית ים-תיכונית', 'Scleroderma meridionale', 'ball powder', 'star', '#dba940', '#4a3a40', '#dfc88a'),
+  M(684, 'קערית נאה', 'Sarcosphaera coronaria', 'cup', 'cup', '#ece4d4', '#a87ab0', '#ece4d4'),
 ];
