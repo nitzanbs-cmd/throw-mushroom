@@ -9,7 +9,7 @@
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Karantina:wght@400;700&display=swap">
-<link rel="stylesheet" href="style.css?v=1">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <div id="forest" aria-hidden="true"></div>
@@ -20,6 +20,11 @@
     <h1>זרוק ת'פטרייה</h1>
     <p class="lead">שולפים תכונה. מי שזורק ראשון פטרייה מתאימה נפטר ממנה. מי שטועה מקבל עוד קלף.</p>
     <label class="field" for="me">איך קוראים לך?<input id="me" maxlength="16" autocomplete="given-name"></label>
+    <fieldset>
+      <legend>מה לכתוב כשזרקת ראשון?</legend>
+      <label><input type="radio" name="g" value="f"><span>העיפה</span></label>
+      <label><input type="radio" name="g" value="m"><span>העיף</span></label>
+    </fieldset>
     <fieldset>
       <legend>השמות על הקלפים שלי</legend>
       <label><input type="radio" name="lang" value="he" checked><span>עברית</span></label>
@@ -55,12 +60,13 @@
 </main>
 
 <main id="game" hidden>
-  <header>
-    <div id="players"></div>
-    <button id="mute" class="plain" aria-pressed="false">צליל פועל</button>
-    <button class="plain" data-exit>יציאה</button>
-  </header>
-  <section id="call" role="status"><p id="kick"></p><h2 id="big"></h2><p id="sub"></p></section>
+  <div id="table">
+    <button class="corner c1" data-exit>יציאה</button>
+    <button id="mute" class="corner c2" aria-pressed="false">צליל</button>
+    <div class="seat top"></div><div class="seat left"></div><div class="seat right"></div>
+    <section id="call"><div id="clock" aria-hidden="true" hidden><b></b></div><p id="kick"></p><h2 id="big" role="status"></h2><p id="sub"></p></section>
+  </div>
+  <p id="mine"></p>
   <div id="hand"></div>
 </main>
 
@@ -79,9 +85,9 @@
 
 <script src="vendor/mqtt.min.js"></script>
 <script src="vendor/qrcode.js"></script>
-<script src="mushrooms.js?v=1"></script>
-<script src="draw.js?v=1"></script>
-<script src="net.js?v=1"></script>
-<script src="app.js?v=2"></script>
+<script src="mushrooms.js?v=3"></script>
+<script src="draw.js?v=3"></script>
+<script src="net.js?v=3"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>
