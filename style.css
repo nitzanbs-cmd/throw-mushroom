@@ -132,3 +132,10 @@ dialog { margin:auto; border:3px solid var(--ink); border-radius:16px; backgroun
 .by { text-align:center; font-size:15px; } dialog .by { margin-top:12px; }
 
 #who .bot { opacity:.6; }
+
+/* jokes and reports from the players */
+#tform { display:grid; gap:12px; } #ttitle { font-size:48px; } #tnote { font-size:15px; font-weight:400; } #tmsg { font-weight:700; }
+#tell fieldset input:not(:checked) + span { background:#fff; } #tell .field > span { display:block; }
+select, textarea { font:inherit; color:inherit; background:#fff; border:2px solid var(--ink); border-radius:10px; padding:10px 12px; min-height:48px; width:100%; resize:vertical; }
+#tell #tweb { position:absolute; width:1px; height:1px; min-height:0; padding:0; border:0; opacity:0; pointer-events:none; }
+#tell { max-height:94vh; overflow-y:auto; }
