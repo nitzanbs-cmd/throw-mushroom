@@ -49,7 +49,7 @@ function commit(patch) {
 const active = () => { const here = new Set(present().map(([id]) => id)); return G.players.filter(p => p.bot || here.has(p.id)); };
 
 function startGame() {
-  const bots = solo ? ['פקעת', 'נבג', 'תפטיר'].map((name, i) => ({ id: 'bot' + i, name, bot: true })) : [];
+  const bots = solo ? ['פרימורדיה', 'נבג', 'תפטיר'].map((name, i) => ({ id: 'bot' + i, name, bot: true })) : [];
   const players = [...present().map(([id, p]) => ({ id, name: p.name })), ...bots].slice(0, MAX), n = players.length;
   const deck = shuffle([...Array(CARDS).keys()]), size = n <= 5 ? 7 : n === 6 ? 6 : 5, hands = {};
   for (const p of players) hands[p.id] = deck.splice(0, size);
