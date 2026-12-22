@@ -39,7 +39,7 @@ function nextJokes(trait) {
 const the = w => w.includes('-') ? w.replace('-', '-ה') : 'ה' + w;   // האורניה, but ירוקת-הדפים
 const flew = x => {
   const p = G.players.find(p => p.id === x.id) || {}, verb = p.g === 'f' ? 'העיפה' : p.g === 'm' ? 'העיף' : 'העיפ/ה';
-  return `${p.name || ''} ${verb} את ${the(he(x.card).split(' ')[0])}!`;
+  return `${p.name || ''} ${verb} את ${he(x.card).startsWith('פטרת ') ? he(x.card) : the(he(x.card).split(' ')[0])}!`;
 };
 
 function valid(s) {
