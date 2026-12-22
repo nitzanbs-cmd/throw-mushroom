@@ -9,7 +9,7 @@
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Karantina:wght@400;700&display=swap">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 <div id="forest" aria-hidden="true"></div>
@@ -18,7 +18,7 @@
   <div id="fan" aria-hidden="true"></div>
   <div class="form">
     <h1>זרוק ת'פטרייה</h1>
-    <p class="lead">שולפים תכונה. מי שזורק ראשון פטרייה מתאימה נפטר ממנה. מי שטועה מקבל עוד קלף.</p>
+    <p class="lead"><b>בואו נראה מי פה באמת מבין בפטריות!</b> נשלפת תכונה, והראשון שמעיף מהסל פטרייה מתאימה נפטר ממנה. טעית? הסל שלך רק מתמלא. מי שמרוקן את הסל ראשון מנצח.</p>
     <label class="field" for="me">איך קוראים לך?<input id="me" maxlength="16" autocomplete="given-name"></label>
     <fieldset>
       <legend>מה לכתוב כשזרקת ראשון?</legend>
@@ -77,7 +77,9 @@
 </main>
 
 <dialog id="end">
+  <div id="party" aria-hidden="true"></div>
   <h2 id="ewho"></h2>
+  <p id="ejoke"></p>
   <ol id="etable"></ol>
   <p id="emsg" class="msg"></p>
   <div class="row"><button id="again" class="big">עוד משחק</button><button class="plain" data-exit>יציאה</button></div>
@@ -85,9 +87,10 @@
 
 <script src="vendor/mqtt.min.js"></script>
 <script src="vendor/qrcode.js"></script>
-<script src="mushrooms.js?v=3"></script>
-<script src="draw.js?v=3"></script>
-<script src="net.js?v=3"></script>
-<script src="app.js?v=3"></script>
+<script src="mushrooms.js?v=5"></script>
+<script src="jokes.js?v=5"></script>
+<script src="draw.js?v=5"></script>
+<script src="net.js?v=5"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>
