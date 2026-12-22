@@ -130,3 +130,5 @@ dialog { margin:auto; border:3px solid var(--ink); border-radius:16px; backgroun
 .lead b { display:block; font:700 clamp(28px,8vw,38px)/1 Karantina, Assistant, sans-serif; margin-bottom:6px; }
 
 .by { text-align:center; font-size:15px; } dialog .by { margin-top:12px; }
+
+#who .bot { opacity:.6; }
