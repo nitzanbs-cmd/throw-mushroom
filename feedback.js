@@ -1,6 +1,6 @@
 // "ספרו לנו": בדיחות חדשות, בעיות וחוות דעת. הכול נשמר בגיליון Google של ניצן (server/Code.gs).
 // בדיחה מגיעה למשחק רק אחרי שסומנה בגיליון כמאושרת.
-let BACKEND = '';          // the web-app address (https://script.google.com/macros/s/.../exec). Empty = the buttons stay hidden
+let BACKEND = 'https://script.google.com/macros/s/AKfycbxZvvDfKhqDxnV5twcCTZNhsANjwIepJKQ_exCACI8Q9Eo0OMBGBos1KEO1iPNHAOSK/exec';          // the web app of the sheet. Empty = the buttons stay hidden
 let EXTRA = [];            // approved jokes: {id, kind, trait, text}
 {
 const $ = id => document.getElementById(id);
