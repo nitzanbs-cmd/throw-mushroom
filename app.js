@@ -10,7 +10,7 @@ const sp = c => MUSHROOMS[c >> 1], CARDS = MUSHROOMS.length * 2;   // two cards 
 const fits = (c, t) => sp(c).t.includes(t);
 const T_IDS = Object.keys(TRAITS), MAX = 4;
 const LIMIT = 10000;                                 // the clock: ms to throw after the trait appears
-const GRACE = 1200, TIMEOUT = LIMIT + 1000, PAUSE = 5000;   // ms: wait for slower networks, longest round, break between rounds
+const GRACE = 1200, TIMEOUT = LIMIT + 1000, PAUSE = 6000;   // ms: wait for slower networks, longest round, break between rounds
 
 // On this computer every tab is a separate player, so a room can be tried with several tabs
 const box = LOCAL ? sessionStorage : localStorage;
@@ -27,6 +27,8 @@ const isHost = () => G && G.host === me.id;
 const show = id => ['home', 'lobby', 'game', 'book'].forEach(s => $(s).hidden = s !== id);
 const nameOf = id => (G.players.find(p => p.id === id) || {}).name || '';
 const he = c => sp(c).he;
+// the same joke on every phone, and no repeats until the list is used up
+const joke = (list, step = 1) => { let h = G.game * 5; for (const p of G.players) for (const ch of p.id) h = (h * 31 + ch.charCodeAt(0)) % 9973; return list[(h + G.round * step) % list.length]; };
 const flew = x => {
   const p = G.players.find(p => p.id === x.id) || {}, verb = p.g === 'f' ? 'העיפה' : p.g === 'm' ? 'העיף' : 'העיפ/ה';
   return `${p.name || ''} ${verb} את ה${he(x.card).split(' ')[0]}!`;
@@ -69,7 +71,7 @@ function startRound(base = {}) {
   if (!pool.length) return later(startRound, 3000);
   const race = pool.filter(t => holders(t) > 1);                      // mostly traits that several players hold
   if (race.length && Math.random() < .75) pool = race;
-  const trait = pool[Math.floor(Math.random() * pool.length)], wait = 1500 + Math.floor(Math.random() * 1800);
+  const trait = pool[Math.floor(Math.random() * pool.length)], wait = 2800 + Math.floor(Math.random() * 2200);   // time for a joke
   commit({ phase: 'race', round: G.round + 1, trait, wait, recent: [...G.recent, trait].slice(-5), res: null, out: [] });
   later(resolve, wait + TIMEOUT);
   const k = G.game + '.' + G.round;
@@ -209,18 +211,20 @@ function draw(prev) {
     fan.replaceWith(card); s.append(tag); s.classList.add(kind);
   });
   const bottom = G.players[at], left = G.hands[bottom.id].length;
-  $('mine').textContent = `${bottom.name} · ${left === 1 ? 'קלף אחרון!' : left + ' קלפים'}`;
+  const funny = G.phase !== 'race' && JOKES.trait[G.trait];
+  $('mine').classList.toggle('joke', !!funny);
+  $('mine').textContent = funny || `${bottom.name} · ${left === 1 ? 'קלף אחרון!' : left + ' קלפים'}`;
   const say = (s, k, b, t) => { $('call').dataset.s = s; $('kick').textContent = k; $('big').textContent = b; $('sub').textContent = t; };
   if (net && !online) return say('', '', 'מתחברים מחדש…', '');
   const inGame = !!G.hands[me.id], q = TRAITS[G.trait];
   if (G.phase === 'race') {
-    if (!goAt) say('', `סיבוב ${G.round}`, 'היכון…', inGame ? 'מיד נשלפת תכונה' : 'המשחק כבר התחיל, אפשר לצפות');
+    if (!goAt) say('', `סיבוב ${G.round}`, 'היכון…', inGame ? joke(JOKES.wait) :'המשחק כבר התחיל, אפשר לצפות');
     else if (thrown !== null) say('thrown', q, he(thrown) + ' באוויר!', 'רגע, בודקים מי היה ראשון');
     else if (performance.now() - goAt >= LIMIT) say('', q, 'נגמר הזמן!', '');
     else say('go', '', q, inGame ? 'נוגעים בפטרייה מתאימה' : 'המשחק כבר התחיל, אפשר לצפות');
   } else {
     const { win, late, wrong } = G.res, bits = win ? [he(win.card)] : [];
-    for (const w of wrong) bits.push(`טעות של ${nameOf(w.id)}: ${he(w.card)}. עוד קלף מהקופה!`);
+    for (const w of wrong) bits.push(`טעות של ${nameOf(w.id)}: ${he(w.card)}. ${joke(JOKES.oops)}`);
     if (late.length) bits.push(`מאוחר מדי: ${late.map(x => nameOf(x.id)).join(', ')}`);
     if (!win && !wrong.length) bits.push('מי שיש לו אחת כזאת רואה אותה מסומנת');
     say('', q, win ? flew(win) : wrong.length ? 'אף אחד לא נפטר מקלף' : 'נגמר הזמן!', bits.join(' · '));
@@ -232,7 +236,30 @@ function finish() {
   $('ewho').textContent = `ניצחון ל${/^[א-ת]/.test(rank[0].name) ? '' : '־'}${rank[0].name}!`;
   $('etable').replaceChildren(...rank.map(p => { const li = document.createElement('li'), n = G.hands[p.id].length; [p.name, n === 0 ? 'בלי קלפים' : n === 1 ? 'נשאר קלף אחד' : `נשארו ${n} קלפים`].forEach(t => { const s = document.createElement('span'); s.textContent = t; li.append(s); }); return li; }));
   $('again').hidden = !isHost(); $('emsg').textContent = isHost() ? '' : `${nameOf(G.host)} יכול/ה להתחיל עוד משחק.`;
-  if (!$('end').open) $('end').showModal();
+  $('ejoke').textContent = joke(JOKES.end);
+  if (!$('end').open) { $('end').showModal(); party(); }
+}
+/* mushrooms fly all over the screen for as long as the end window is open */
+function party() {
+  const box = $('party'), W = innerWidth, H = innerHeight, size = Math.min(110, Math.max(58, W * .16)), many = W < 700 ? 34 : 54;
+  const R = (a, b) => a + Math.random() * (b - a);
+  box.replaceChildren();
+  const fly = (e, first) => {
+    if (!$('end').open || !e.isConnected) return;
+    const m = MUSHROOMS[Math.floor(Math.random() * MUSHROOMS.length)], k = R(.6, 1.35), side = Math.random();
+    e.innerHTML = art(m, true); e.style.width = size * k + 'px';
+    const x0 = side < .6 ? R(0, W) : side < .8 ? -size : W + size, y0 = side < .6 ? H + size : R(H * .4, H);
+    const x2 = x0 < 0 ? R(W * .5, W + size) : x0 > W ? R(-size, W * .5) : x0 + R(-W * .5, W * .5), top = R(-H * .1, H * .45), spin = R(-900, 900);
+    const at = (x, y, r) => `translate(${x}px,${y}px) translate(-50%,-50%) rotate(${r}deg)`;
+    const a = e.animate([
+      { transform: at(x0, y0, 0), easing: 'cubic-bezier(.15,.6,.4,1)' },
+      { transform: at((x0 + x2) / 2, top, spin / 2), easing: 'cubic-bezier(.6,0,.85,.4)' },
+      { transform: at(x2, H + size * 1.5, spin) },
+    ], { duration: R(2200, 3800), delay: first ? R(0, 2200) : R(0, 1800), fill: 'both' });
+    a.onfinish = () => { a.cancel(); if (box.children.length > many / 3) e.remove(); else fly(e); };   // a big burst, then fewer, so the results can be read
+  };
+  if (!matchMedia('(prefers-reduced-motion:reduce)').matches) for (let i = 0; i < many; i++) { const e = document.createElement('div'); box.append(e); fly(e, true); }
+  [523, 659, 784, 1047, 784, 1047].forEach((f, i) => beep(f, .16, i * .13));
 }
 $('again').onclick = () => { if (isHost() && G.phase === 'end') { $('end').close(); startGame(); } };
 $('end').oncancel = e => e.preventDefault();
