@@ -122,3 +122,9 @@ dialog { margin:auto; border:3px solid var(--ink); border-radius:16px; backgroun
 @media (max-height:560px) and (orientation:landscape) { .seat .card, .seat.top .card { width:58px; } .seat.top { min-height:88px; } }
 .left > span b, .right > span b { display:block; } .seat > span { font-size:13px; padding:2px 3px; }
 @media (min-width:700px) { .seat > span { font-size:17px; padding:2px 8px; } }
+
+/* jokes, and the flying mushrooms at the end */
+#mine { min-height:27px; max-width:100%; text-align:center; } #mine.joke { background:#ffd23c; border:2px solid var(--ink); font-weight:700; padding:3px 14px; animation:pop .35s ease-out; }
+#ejoke { font-size:18px; margin-top:8px; }
+#party { position:fixed; inset:0; overflow:hidden; pointer-events:none; z-index:2; } #party div { position:absolute; left:0; top:0; will-change:transform; } #party svg, #party img { display:block; width:100%; } #party img { border-radius:10px; }
+.lead b { display:block; font:700 clamp(28px,8vw,38px)/1 Karantina, Assistant, sans-serif; margin-bottom:6px; }
