@@ -9,11 +9,12 @@ const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.f
 const sp = c => MUSHROOMS[c >> 1], CARDS = MUSHROOMS.length * 2;   // two cards (two pictures) for every species
 const fits = (c, t) => sp(c).t.includes(t);
 const T_IDS = Object.keys(TRAITS), MAX = 4;
-const GRACE = 1200, TIMEOUT = 20000, PAUSE = 5000;   // ms: wait for slower networks, longest round, break between rounds
+const LIMIT = 10000;                                 // the clock: ms to throw after the trait appears
+const GRACE = 1200, TIMEOUT = LIMIT + 1000, PAUSE = 5000;   // ms: wait for slower networks, longest round, break between rounds
 
 // On this computer every tab is a separate player, so a room can be tried with several tabs
 const box = LOCAL ? sessionStorage : localStorage;
-const me = { id: box.getItem('fr.id') || Math.random().toString(36).slice(2, 10), name: store.get('name') || '', at: Date.now() };
+const me = { id: box.getItem('fr.id') || Math.random().toString(36).slice(2, 10), name: store.get('name') || '', g: store.get('g') || '', at: Date.now() };
 box.setItem('fr.id', me.id);
 let lang = store.get('lang') || 'he';
 
@@ -26,6 +27,10 @@ const isHost = () => G && G.host === me.id;
 const show = id => ['home', 'lobby', 'game', 'book'].forEach(s => $(s).hidden = s !== id);
 const nameOf = id => (G.players.find(p => p.id === id) || {}).name || '';
 const he = c => sp(c).he;
+const flew = x => {
+  const p = G.players.find(p => p.id === x.id) || {}, verb = p.g === 'f' ? 'העיפה' : p.g === 'm' ? 'העיף' : 'העיפ/ה';
+  return `${p.name || ''} ${verb} את ה${he(x.card).split(' ')[0]}!`;
+};
 
 function valid(s) {
   const card = c => Number.isInteger(c) && c >= 0 && c < CARDS, list = a => Array.isArray(a) && a.length <= CARDS && a.every(card);
@@ -49,8 +54,8 @@ function commit(patch) {
 const active = () => { const here = new Set(present().map(([id]) => id)); return G.players.filter(p => p.bot || here.has(p.id)); };
 
 function startGame() {
-  const bots = solo ? ['פרימורדיה', 'נבג', 'תפטיר'].map((name, i) => ({ id: 'bot' + i, name, bot: true })) : [];
-  const players = [...present().map(([id, p]) => ({ id, name: p.name })), ...bots].slice(0, MAX), n = players.length;
+  const bots = solo ? ['פרימורדיה', 'נבג', 'תפטיר'].map((name, i) => ({ id: 'bot' + i, name, g: i ? 'm' : 'f', bot: true })) : [];
+  const players = [...present().map(([id, p]) => ({ id, name: p.name, g: p.g })), ...bots].slice(0, MAX), n = players.length;
   const deck = shuffle([...Array(CARDS).keys()]), size = n <= 5 ? 7 : n === 6 ? 6 : 5, hands = {};
   for (const p of players) hands[p.id] = deck.splice(0, size);
   startRound({ game: ((G && G.game) || 0) + 1, round: 0, recent: [], players, hands, deck });
@@ -65,19 +70,20 @@ function startRound(base = {}) {
   const race = pool.filter(t => holders(t) > 1);                      // mostly traits that several players hold
   if (race.length && Math.random() < .75) pool = race;
   const trait = pool[Math.floor(Math.random() * pool.length)], wait = 1500 + Math.floor(Math.random() * 1800);
-  commit({ phase: 'race', round: G.round + 1, trait, wait, recent: [...G.recent, trait].slice(-5), res: null });
+  commit({ phase: 'race', round: G.round + 1, trait, wait, recent: [...G.recent, trait].slice(-5), res: null, out: [] });
   later(resolve, wait + TIMEOUT);
   const k = G.game + '.' + G.round;
   for (const p of G.players.filter(p => p.bot)) {
     const good = G.hands[p.id].filter(c => fits(c, trait)), bad = G.hands[p.id].filter(c => !fits(c, trait)), oops = Math.random() < (good.length ? .15 : .07);
-    const pickFrom = oops && bad.length ? bad : good, ms = 3500 + Math.random() * 6500;
+    const pickFrom = oops && bad.length ? bad : good, ms = 3000 + Math.random() * 6500;
     if (pickFrom.length) later(() => onAction(p.id, { k, card: pickFrom[Math.floor(Math.random() * pickFrom.length)], ms }), wait + ms);
   }
 }
 function onAction(id, a) {
-  if (!isHost() || G.phase !== 'race' || a.k !== G.game + '.' + G.round || throws[id] || !(a.ms >= 0 && a.ms < 1e5) || !(G.hands[id] || []).includes(a.card)) return;
+  if (!isHost() || G.phase !== 'race' || a.k !== G.game + '.' + G.round || throws[id] || !(a.ms >= 0 && a.ms <= LIMIT) || !(G.hands[id] || []).includes(a.card)) return;
   const first = !Object.values(throws).some(x => x.ok);
   throws[id] = { card: a.card, ms: a.ms, ok: fits(a.card, G.trait) };
+  commit({ out: Object.keys(throws) });                               // everyone sees who threw; what they threw is shown when the round closes
   if (throws[id].ok && first) later(resolve, GRACE);
   if (!active().some(p => !throws[p.id] && G.hands[p.id].some(c => fits(c, G.trait)))) later(resolve, 500);   // nobody left who can
 }
@@ -125,18 +131,32 @@ function apply(s) {
     if (mineWin) { beep(660, .1); beep(990, .22, .11); buzz([40, 40, 120]); } else if (oops) { beep(150, .35); buzz(300); }
   }
   draw(prev);
-  if (s.phase === 'end') finish();
+  if (s.phase === 'end') setTimeout(() => { if (G && G.phase === 'end' && G.game === s.game) finish(); }, 2500);   // first let everyone see the last card
 }
 function toss(c) {
   if (!G || G.phase !== 'race' || !goAt || thrown !== null) return;
   const ms = Math.round(performance.now() - goAt);
-  if (ms < 150) return;                                               // a finger that was already on its way
+  if (ms < 150 || ms > LIMIT) return;                                              // a finger that was already on its way
   thrown = c; draw();
   const a = { k: G.game + '.' + G.round, card: c, ms };
   if (isHost()) onAction(me.id, a); else net.act(a);
 }
 
-const cardHTML = (c, l = lang) => { const m = sp(c); return `<span class="pc">${picture(m, c & 1)}</span><span class="nm ${l}">${l === 'la' ? m.la : m.he}</span>${m.photos ? `<span class="cr">${m.photos[c & 1].credit}</span>` : ''}`; };
+/* the clock runs on every phone from the moment the trait appeared there */
+let lastSec = -1;
+setInterval(() => {
+  const on = !!G && G.phase === 'race' && goAt > 0, c = $('clock');
+  c.hidden = !on;
+  if (!on) { lastSec = -1; c.classList.remove('hot'); return; }
+  const left = Math.max(0, LIMIT - (performance.now() - goAt)), sec = Math.ceil(left / 1000);
+  c.style.setProperty('--p', left / LIMIT);
+  if (sec === lastSec) return;
+  lastSec = sec; c.firstElementChild.textContent = sec; c.classList.toggle('hot', sec <= 3);
+  if (sec === LIMIT / 1000 || thrown !== null) return;
+  if (sec > 3) beep(330, .04); else if (sec) { beep(880, .09); beep(880, .09, .5); buzz(40); } else { beep(196, .5); draw(); }
+}, 80);
+
+const cardHTML =(c, l = lang) => { const m = sp(c); return `<span class="pc">${picture(m, c & 1)}</span><span class="nm ${l}">${l === 'la' ? m.la : m.he}</span>${m.photos ? `<span class="cr">${m.photos[c & 1].credit}</span>` : ''}`; };
 let handKey = '';
 function drawHand(prev) {
   const H = G.hands[me.id] || [], key = lang + H.join();
@@ -169,24 +189,41 @@ function draw(prev) {
   if (!G || !G.hands) return;
   drawHand(prev);
   const here = new Set(present().map(([id]) => id));
-  $('players').replaceChildren(...G.players.map(p => {
-    const e = document.createElement('div'), b = document.createElement('b');
-    e.className = 'pl' + (p.id === me.id ? ' me' : '') + (!p.bot && !here.has(p.id) ? ' off' : '');
-    b.textContent = G.hands[p.id].length; e.append(p.name, b); return e;
-  }));
+  // around the table: my cards at the bottom, everyone else on the other sides
+  const at = Math.max(0, G.players.findIndex(p => p.id === me.id)), n = G.players.length;
+  const others = G.players.map((_, i) => G.players[(at + i) % n]).slice(1);
+  const sides = others.length === 1 ? ['top'] : others.length === 2 ? ['left', 'right'] : ['left', 'top', 'right'];
+  document.querySelectorAll('.seat').forEach(s => {
+    const side = s.classList[1], p = others[sides.indexOf(side)], r = G.res;
+    s.className = 'seat ' + side; s.replaceChildren(); if (!p) return;
+    const k = G.hands[p.id].length, shown = Math.min(k, 12), fan = document.createElement('div'), name = document.createElement('span'), b = document.createElement('b');
+    fan.className = 'backs';
+    for (let i = 0; i < shown; i++) { const c = document.createElement('i'); c.style.setProperty('--r', (i - (shown - 1) / 2) * Math.min(11, 74 / shown) + 'deg'); fan.append(c); }
+    name.textContent = p.name; b.textContent = k; name.append(' ', b); s.append(fan, name);
+    if (!p.bot && !here.has(p.id)) s.classList.add('off');
+    if (G.phase === 'race') { if ((G.out || []).includes(p.id)) { const t = document.createElement('em'); t.textContent = 'קלף באוויר!'; s.append(t); s.classList.add('threw'); } return; }
+    const x = [r.win, ...r.late, ...r.wrong].find(x => x && x.id === p.id);
+    if (!x) return;
+    const kind = x === r.win || (r.win && r.win.id === p.id) ? 'won' : r.wrong.includes(x) ? 'oops' : 'late', card = document.createElement('div'), tag = document.createElement('em');
+    card.className = 'card'; card.innerHTML = cardHTML(x.card); tag.textContent = { won: 'ראשון!', late: 'מאוחר מדי', oops: 'טעות!' }[kind];
+    fan.replaceWith(card); s.append(tag); s.classList.add(kind);
+  });
+  const bottom = G.players[at], left = G.hands[bottom.id].length;
+  $('mine').textContent = `${bottom.name} · ${left === 1 ? 'קלף אחרון!' : left + ' קלפים'}`;
   const say = (s, k, b, t) => { $('call').dataset.s = s; $('kick').textContent = k; $('big').textContent = b; $('sub').textContent = t; };
   if (net && !online) return say('', '', 'מתחברים מחדש…', '');
   const inGame = !!G.hands[me.id], q = TRAITS[G.trait];
   if (G.phase === 'race') {
     if (!goAt) say('', `סיבוב ${G.round}`, 'היכון…', inGame ? 'מיד נשלפת תכונה' : 'המשחק כבר התחיל, אפשר לצפות');
     else if (thrown !== null) say('thrown', q, he(thrown) + ' באוויר!', 'רגע, בודקים מי היה ראשון');
-    else say('go', 'מי זורק ראשון?', q, inGame ? 'נוגעים בפטרייה מתאימה' : 'המשחק כבר התחיל, אפשר לצפות');
+    else if (performance.now() - goAt >= LIMIT) say('', q, 'נגמר הזמן!', '');
+    else say('go', '', q, inGame ? 'נוגעים בפטרייה מתאימה' : 'המשחק כבר התחיל, אפשר לצפות');
   } else {
-    const { win, late, wrong } = G.res, bits = [];
-    for (const w of wrong) bits.push(`טעות ${w.id === me.id ? "שלך" : "של " + nameOf(w.id)}: ${he(w.card)}. עוד קלף מהקופה!`);
+    const { win, late, wrong } = G.res, bits = win ? [he(win.card)] : [];
+    for (const w of wrong) bits.push(`טעות של ${nameOf(w.id)}: ${he(w.card)}. עוד קלף מהקופה!`);
     if (late.length) bits.push(`מאוחר מדי: ${late.map(x => nameOf(x.id)).join(', ')}`);
     if (!win && !wrong.length) bits.push('מי שיש לו אחת כזאת רואה אותה מסומנת');
-    say('', q, win ? (win.id === me.id ? `עפה לך ${he(win.card)}!` : `${nameOf(win.id)}: ${he(win.card)} עפה!`) : 'אף אחד לא נפטר מקלף', bits.join(' · '));
+    say('', q, win ? flew(win) : wrong.length ? 'אף אחד לא נפטר מקלף' : 'נגמר הזמן!', bits.join(' · '));
   }
 }
 
@@ -210,7 +247,7 @@ function beep(f, len, at = 0) {
   } catch {}
 }
 const buzz = x => { try { navigator.vibrate && navigator.vibrate(x); } catch {} };
-const drawMute = () => { $('mute').textContent = mute ? 'צליל כבוי' : 'צליל פועל'; $('mute').setAttribute('aria-pressed', mute); };
+const drawMute = () => { $('mute').textContent = mute ? 'שקט' : 'צליל'; $('mute').setAttribute('aria-pressed', mute); };
 $('mute').onclick = () => { mute = !mute; store.set('mute', mute); drawMute(); };
 
 /* ---------- room ---------- */
@@ -266,6 +303,7 @@ const needName = () => {
 $('go').onclick = () => { if (!needName()) enterRoom(String(1000 + Math.floor(Math.random() * 9000)), true); };
 $('join').onsubmit = e => { e.preventDefault(); const c = $('code').value.trim(); if (!/^\d{4}$/.test(c)) $('homemsg').textContent = 'הקוד הוא 4 ספרות.'; else if (!needName()) enterRoom(c, false); };
 $('solo').onclick = () => { me.name = $('me').value.trim() || 'אני'; people.forEach(m => m.clear()); solo = true; seen = ''; handKey = ''; G = { rev: 0, host: me.id, game: 0 }; startGame(); };
+document.querySelectorAll('[name=g]').forEach(r => { r.checked = r.value === me.g; r.onchange = () => store.set('g', me.g = r.value); });
 document.querySelectorAll('[name=lang]').forEach(r => { r.checked = r.value === lang; r.onchange = () => { lang = r.value; store.set('lang', lang); drawFan(); }; });
 const drawFan = () => $('fan').innerHTML = [14, 2, 40, 38].map(c => `<div class="card">${cardHTML(c)}</div>`).join('');
 $('album').onclick = () => {
