@@ -78,7 +78,7 @@ const MUSHROOMS = [
   M(140, 'משפכנית לבנה', 'Leucocybe candicans', 'decur notch funnel white sapro'),
   M(160, 'אסימונית יער', 'Gymnopus dryophilus', 'adnate sapro'),
   M(172, 'דיואית מנצנצת', 'Coprinellus micaceus', 'adnate bell wood sapro'),
-  M(439, 'דפונית מאוגדת', 'Lyophyllum decastes', 'adnate notch decur sand sapro'),
+  M(439, 'דפונית מאוגדת', 'Lyophyllum decastes', 'adnate notch decur sand myco'),
   M(276, 'דפופנית המחטניים', 'Gloeophyllum abietinum', 'fan wood sapro'),
   M(325, 'לחלחת שנהב', 'Hygrophorus eburneus', 'decur adnate slime white rough myco'),
   M(410, 'אחלמית עכורה', 'Lepista sordida', 'notch umbo sapro'),
