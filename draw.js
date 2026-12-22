@@ -1,7 +1,7 @@
 // איורים זמניים: נבנים מהתכונות, כדי שאפשר יהיה לשחק עוד לפני שיש תמונות
 const INK = '#2a1710';
 let artN = 0;
-function art(m) {
+function art(m, bare) {
   const [shape, cap, hym, stem] = m.art, has = t => m.t.includes(t), id = 'a' + artN++;
   const S = `stroke="${INK}" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"`;
   const p = (d, f, x = '') => `<path d="${d}" fill="${f}" ${S} ${x}/>`;
@@ -14,6 +14,7 @@ function art(m) {
   // קרקע
   if (has('wood')) out += p('M4,104 H96 V117 H4 Z', '#8a5a34') + line('M8,108 H60 M30,112 H92 M10,115 H40', 1) + el(95, 110.5, 3.5, 6.5, '#d2a56c');
   else out += `<path d="M0,106 Q50,99 100,106 V120 H0 Z" fill="${has('burnt') ? '#3b3532' : has('sand') ? '#ecd59a' : '#8f7a4a'}"/>`;
+  if (bare) out = '';                                                 // pulled out of the ground, for flying
   if (has('burnt')) out += line('M10,114 l8,-4 M78,112 l10,3 M30,116 l6,-3', 3, '#0f0c0b', 1);
   if (has('sand')) out += dots(range(6, 94, 8).map((x, i) => [x, 110 + (i * 5) % 7]), .9, '#a07c34');
 
