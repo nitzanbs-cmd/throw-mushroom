@@ -128,3 +128,5 @@ dialog { margin:auto; border:3px solid var(--ink); border-radius:16px; backgroun
 #ejoke { font-size:18px; margin-top:8px; }
 #party { position:fixed; inset:0; overflow:hidden; pointer-events:none; z-index:2; } #party div { position:absolute; left:0; top:0; will-change:transform; } #party svg, #party img { display:block; width:100%; } #party img { border-radius:10px; }
 .lead b { display:block; font:700 clamp(28px,8vw,38px)/1 Karantina, Assistant, sans-serif; margin-bottom:6px; }
+
+.by { text-align:center; font-size:15px; } dialog .by { margin-top:12px; }
