@@ -29,9 +29,10 @@ const nameOf = id => (G.players.find(p => p.id === id) || {}).name || '';
 const he = c => sp(c).he;
 // the same joke on every phone, and no repeats until the list is used up
 const joke = (list, step = 1) => { let h = G.game * 5; for (const p of G.players) for (const ch of p.id) h = (h * 31 + ch.charCodeAt(0)) % 9973; return list[(h + G.round * step) % list.length]; };
+const the = w => w.includes('-') ? w.replace('-', '-ה') : 'ה' + w;   // האורניה, but ירוקת-הדפים
 const flew = x => {
   const p = G.players.find(p => p.id === x.id) || {}, verb = p.g === 'f' ? 'העיפה' : p.g === 'm' ? 'העיף' : 'העיפ/ה';
-  return `${p.name || ''} ${verb} את ה${he(x.card).split(' ')[0]}!`;
+  return `${p.name || ''} ${verb} את ${the(he(x.card).split(' ')[0])}!`;
 };
 
 function valid(s) {
