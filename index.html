@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>זרוק ת'פטרייה</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#c9d9b6">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Karantina:wght@400;700&display=swap">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<div id="forest" aria-hidden="true"></div>
+
+<main id="home">
+  <div id="fan" aria-hidden="true"></div>
+  <div class="form">
+    <h1>זרוק ת'פטרייה</h1>
+    <p class="lead">שולפים תכונה. מי שזורק ראשון פטרייה מתאימה נפטר ממנה. מי שטועה מקבל עוד קלף.</p>
+    <label class="field" for="me">איך קוראים לך?<input id="me" maxlength="16" autocomplete="given-name"></label>
+    <fieldset>
+      <legend>השמות על הקלפים שלי</legend>
+      <label><input type="radio" name="lang" value="he" checked><span>עברית</span></label>
+      <label><input type="radio" name="lang" value="la"><span dir="ltr"><i>Latin</i></span></label>
+    </fieldset>
+    <button id="go" class="big">פתיחת חדר</button>
+    <form id="join">
+      <label for="code">יש לך קוד?</label>
+      <input id="code" inputmode="numeric" maxlength="4" placeholder="4 ספרות" autocomplete="off">
+      <button class="second">כניסה</button>
+    </form>
+    <p id="homemsg" class="msg" role="status"></p>
+    <div class="row">
+      <button id="solo" class="second">ניסיון מול המחשב</button>
+      <button id="album" class="second">להכיר את הפטריות</button>
+    </div>
+  </div>
+</main>
+
+<main id="lobby" hidden>
+  <h2>מחכים לחברים</h2>
+  <div id="qr"></div>
+  <p class="code">קוד החדר <b id="roomcode"></b></p>
+  <p id="localnote" class="msg" hidden>זו גרסת ניסיון על המחשב הזה. טלפונים יוכלו להיכנס רק אחרי שהמשחק יפורסם.</p>
+  <div class="row">
+    <a id="wa" class="btn second" target="_blank" rel="noopener">שליחה בוואטסאפ</a>
+    <button id="copy" class="second">העתקת הקישור</button>
+  </div>
+  <ul id="who"></ul>
+  <p id="lobbymsg" class="msg" role="status"></p>
+  <button id="start" class="big">מתחילים</button>
+  <button class="plain" data-exit>חזרה</button>
+</main>
+
+<main id="game" hidden>
+  <header>
+    <div id="players"></div>
+    <button id="mute" class="plain" aria-pressed="false">צליל פועל</button>
+    <button class="plain" data-exit>יציאה</button>
+  </header>
+  <section id="call" role="status"><p id="kick"></p><h2 id="big"></h2><p id="sub"></p></section>
+  <div id="hand"></div>
+</main>
+
+<main id="book" hidden>
+  <header><h2>25 הפטריות</h2><button id="bookx" class="second">חזרה</button></header>
+  <p class="lead">האיורים זמניים, עד שיהיו תמונות. השמות והתכונות לפי האתר "פטריות בישראל".</p>
+  <div id="pages"></div>
+</main>
+
+<dialog id="end">
+  <h2 id="ewho"></h2>
+  <ol id="etable"></ol>
+  <p id="emsg" class="msg"></p>
+  <div class="row"><button id="again" class="big">עוד משחק</button><button class="plain" data-exit>יציאה</button></div>
+</dialog>
+
+<script src="vendor/mqtt.min.js"></script>
+<script src="vendor/qrcode.js"></script>
+<script src="mushrooms.js?v=1"></script>
+<script src="draw.js?v=1"></script>
+<script src="net.js?v=1"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>
