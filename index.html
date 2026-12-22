@@ -9,7 +9,7 @@
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Karantina:wght@400;700&display=swap">
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
 <div id="forest" aria-hidden="true"></div>
@@ -40,6 +40,10 @@
     <div class="row">
       <button id="solo" class="second">ניסיון מול המחשב</button>
       <button id="album" class="second">להכיר את הפטריות</button>
+    </div>
+    <div class="row tellrow" hidden>
+      <button type="button" class="second" data-tell="joke">יש לי בדיחה</button>
+      <button type="button" class="second" data-tell="bug">דיווח או חוות דעת</button>
     </div>
     <p class="by">רעיון ופיתוח המשחק: ניצן בר שמואל<br>בדיחות: ניצן וקלוד, שני נבגים שהתאחדו לתפטיר אחד</p>
   </div>
@@ -84,15 +88,36 @@
   <ol id="etable"></ol>
   <p id="emsg" class="msg"></p>
   <div class="row"><button id="again" class="big">עוד משחק</button><button class="plain" data-exit>יציאה</button></div>
+  <div class="row tellrow" hidden><button type="button" class="plain" data-tell="joke">יש לי בדיחה</button><button type="button" class="plain" data-tell="opinion">איך היה?</button></div>
   <p class="by">רעיון ופיתוח המשחק: ניצן בר שמואל<br>בדיחות: ניצן וקלוד, שני נבגים שהתאחדו לתפטיר אחד</p>
+</dialog>
+
+<dialog id="tell" aria-labelledby="ttitle">
+  <form id="tform">
+    <h2 id="ttitle">ספרו לנו</h2>
+    <fieldset>
+      <legend>מה שולחים?</legend>
+      <label><input type="radio" name="ttype" value="joke" checked><span>בדיחה</span></label>
+      <label><input type="radio" name="ttype" value="bug"><span>בעיה</span></label>
+      <label><input type="radio" name="ttype" value="opinion"><span>חוות דעת</span></label>
+    </fieldset>
+    <label class="field" id="twhenbox">מתי היא מופיעה?<select id="twhen"></select></label>
+    <label class="field"><span id="tlabel">הבדיחה</span><textarea id="ttext" rows="4"></textarea></label>
+    <input id="tweb" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <p id="tnote"></p>
+    <p id="tmsg" class="msg" role="status"></p>
+    <button id="tsend" class="big">שליחה</button>
+    <button type="button" id="tclose" class="plain">סגירה</button>
+  </form>
 </dialog>
 
 <script src="vendor/mqtt.min.js"></script>
 <script src="vendor/qrcode.js"></script>
-<script src="mushrooms.js?v=31"></script>
-<script src="jokes.js?v=31"></script>
-<script src="draw.js?v=31"></script>
+<script src="mushrooms.js?v=33"></script>
+<script src="jokes.js?v=33"></script>
+<script src="draw.js?v=33"></script>
 <script src="net.js?v=7"></script>
-<script src="app.js?v=30"></script>
+<script src="feedback.js?v=1"></script>
+<script src="app.js?v=32"></script>
 </body>
 </html>
