@@ -27,8 +27,15 @@ const isHost = () => G && G.host === me.id;
 const show = id => ['home', 'lobby', 'game', 'book'].forEach(s => $(s).hidden = s !== id);
 const nameOf = id => (G.players.find(p => p.id === id) || {}).name || '';
 const he = c => sp(c).he;
-// the same joke on every phone, and no repeats until the list is used up
-const joke = (list, step = 1) => { let h = G.game * 5; for (const p of G.players) for (const ch of p.id) h = (h * 31 + ch.charCodeAt(0)) % 9973; return list[(h + G.round * step) % list.length]; };
+// The host's phone remembers how far each list got, also between games, so a joke returns only after its whole list was used.
+// The place in the list travels with the round, so everyone sees the same joke.
+const joke = (list, n = G.jk) => list[(Number.isInteger(n) && n > 0 ? n : 0) % list.length];
+function nextJokes(trait) {
+  const c = store.get('jokes') || { all: Math.floor(Math.random() * 1000), t: {} };
+  c.all++; c.t[trait] = (Number.isInteger(c.t[trait]) ? c.t[trait] : Math.floor(Math.random() * 10)) + 1;
+  store.set('jokes', c);
+  return { jk: c.all, jt: c.t[trait] };
+}
 const the = w => w.includes('-') ? w.replace('-', '-ה') : 'ה' + w;   // האורניה, but ירוקת-הדפים
 const flew = x => {
   const p = G.players.find(p => p.id === x.id) || {}, verb = p.g === 'f' ? 'העיפה' : p.g === 'm' ? 'העיף' : 'העיפ/ה';
@@ -73,7 +80,7 @@ function startRound(base = {}) {
   const race = pool.filter(t => holders(t) > 1);                      // mostly traits that several players hold
   if (race.length && Math.random() < .75) pool = race;
   const trait = pool[Math.floor(Math.random() * pool.length)], wait = 2800 + Math.floor(Math.random() * 2200);   // time for a joke
-  commit({ phase: 'race', round: G.round + 1, trait, wait, recent: [...G.recent, trait].slice(-5), res: null, out: [] });
+  commit({ phase: 'race', round: G.round + 1, trait, wait, recent: [...G.recent, trait].slice(-5), res: null, out: [], ...nextJokes(trait) });
   later(resolve, wait + TIMEOUT);
   const k = G.game + '.' + G.round;
   for (const p of G.players.filter(p => p.bot)) {
@@ -182,7 +189,7 @@ function drawHand(prev) {
 function layout() {
   const h = $('hand'), n = h.children.length; if (!n || $('game').hidden) return;
   const W = h.clientWidth - 8, H = h.clientHeight - 8, g = 8; let best = 0, cols = 3;
-  for (let c = 2; c <= Math.min(n, 12); c++) { const r = Math.ceil(n / c), w = Math.min((W - g * (c - 1)) / c, (H - g * (r - 1)) / r / 1.42, 190); if (w > best) { best = w; cols = c; } }
+  for (let c = 1; c <= Math.min(n, 12); c++) { const r = Math.ceil(n / c), w = Math.min((W - g * (c - 1)) / c, (H - g * (r - 1)) / r / 1.42, 190); if (w > best) { best = w; cols = c; } }
   if (best < 74) { cols = Math.max(3, Math.floor((W + g) / 90)); best = (W - g * (cols - 1)) / cols; h.style.alignContent = 'start'; } else h.style.alignContent = 'center';
   best = Math.floor(best); h.style.gridTemplateColumns = `repeat(${cols},${best}px)`; h.style.setProperty('--w', best + 'px');
 }
@@ -212,7 +219,7 @@ function draw(prev) {
     fan.replaceWith(card); s.append(tag); s.classList.add(kind);
   });
   const bottom = G.players[at], left = G.hands[bottom.id].length;
-  const funny = G.phase !== 'race' && JOKES.trait[G.trait];
+  const funny = G.phase !== 'race' && joke(JOKES.trait[G.trait], G.jt);
   $('mine').classList.toggle('joke', !!funny);
   $('mine').textContent = funny || `${bottom.name} · ${left === 1 ? 'קלף אחרון!' : left + ' קלפים'}`;
   const say = (s, k, b, t) => { $('call').dataset.s = s; $('kick').textContent = k; $('big').textContent = b; $('sub').textContent = t; };
@@ -227,7 +234,7 @@ function draw(prev) {
     const { win, late, wrong } = G.res, bits = win ? [he(win.card)] : [];
     for (const w of wrong) bits.push(`טעות של ${nameOf(w.id)}: ${he(w.card)}. ${joke(JOKES.oops)}`);
     if (late.length) bits.push(`מאוחר מדי: ${late.map(x => nameOf(x.id)).join(', ')}`);
-    if (!win && !wrong.length) bits.push('מי שיש לו אחת כזאת רואה אותה מסומנת');
+    if (!win && !wrong.length) bits.push(joke(JOKES.none));
     say('', q, win ? flew(win) : wrong.length ? 'אף אחד לא נפטר מקלף' : 'נגמר הזמן!', bits.join(' · '));
   }
 }
