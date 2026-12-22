@@ -5,7 +5,7 @@ const BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884
 function openRoom(code, me, on) {
   const base = 'fungi-race-q4m9-v1/' + code + '/', mine = base + 'p/' + me.id, links = [];
   let last = null, closed = false;
-  const hello = () => JSON.stringify({ name: me.name, at: me.at });
+  const hello = () => JSON.stringify({ name: me.name, at: me.at, g: me.g });
   BROKERS.forEach((url, b) => {
     const c = mqtt.connect(url, {
       clientId: 'fr' + Math.random().toString(36).slice(2, 14),
@@ -29,7 +29,7 @@ function openRoom(code, me, on) {
       if (t.startsWith('p/')) {
         const id = t.slice(2);
         if (id === me.id && !v) return void c.publish(mine, hello(), { retain: true, qos: 1 });
-        on.person(b, id, v && { name: String(v.name || '').slice(0, 16) || 'אורח', at: +v.at || 0 });
+        on.person(b, id, v && { name: String(v.name || '').slice(0, 16) || 'אורח', at: +v.at || 0, g: v.g === 'f' || v.g === 'm' ? v.g : '' });
       } else if (t === 'state' && v) on.state(v);
       else if (t.startsWith('a/') && v) on.action(t.slice(2), v);
     });
