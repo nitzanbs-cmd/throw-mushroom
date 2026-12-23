@@ -17,7 +17,7 @@ const GRACE = 1200;                                  // ms: wait for slower netw
 const box = LOCAL ? sessionStorage : localStorage;
 const me = { id: box.getItem('fr.id') || Math.random().toString(36).slice(2, 10), name: store.get('name') || '', g: store.get('g') || '', at: Date.now() };
 box.setItem('fr.id', me.id);
-let lang = store.get('lang') || 'he', easy = store.get('easy') === true;
+let lang = store.get('lang') || 'he';
 
 /* state, written only by the host:
  {rev, by, host, easy, game, phase: lobby|race|result|end, round, trait, wait, recent, players:[{id,name,bot}], hands:{id:[card]}, deck:[card], res:{win,late,wrong}} */
@@ -355,10 +355,12 @@ const needName = () => {
 };
 $('go').onclick = () => { if (!needName()) enterRoom(String(1000 + Math.floor(Math.random() * 9000)), true); };
 $('join').onsubmit = e => { e.preventDefault(); const c = $('code').value.trim(); if (!/^\d{4}$/.test(c)) $('homemsg').textContent = 'הקוד הוא 4 ספרות.'; else if (!needName()) enterRoom(c, false); };
-$('solo').onclick = () => { me.name = $('me').value.trim() || 'אני'; people.forEach(m => m.clear()); solo = true; seen = ''; handKey = ''; G = { rev: 0, host: me.id, easy, game: 0 }; startGame(); };
+$('solo').onclick = () => $('pick').showModal();
+$('pickx').onclick = () => $('pick').close();
+document.querySelectorAll('[data-level]').forEach(b => b.onclick = () => { $('pick').close(); playSolo(b.dataset.level === 'easy'); });
+const playSolo = easy => { me.name = $('me').value.trim() || 'אני'; people.forEach(m => m.clear()); solo = true; seen = ''; handKey = ''; G = { rev: 0, host: me.id, easy, game: 0 }; startGame(); };
 document.querySelectorAll('[name=g]').forEach(r => { r.checked = r.value === me.g; r.onchange = () => store.set('g', me.g = r.value); });
 document.querySelectorAll('[name=lang]').forEach(r => { r.checked = r.value === lang; r.onchange = () => { lang = r.value; store.set('lang', lang); drawFan(); }; });
-document.querySelectorAll('[name=level]').forEach(r => { r.checked = (r.value === 'easy') === easy; r.onchange = () => store.set('easy', easy = r.value === 'easy'); });
 const drawFan = () => $('fan').innerHTML = [14, 2, 40, 38].map(c => `<div class="card">${cardHTML(c)}</div>`).join('');
 $('album').onclick = () => {
   $('pages').innerHTML = MUSHROOMS.map(m => `<article class="pg"><div class="pc">${picture(m)}</div><div><b>${m.he}</b><i>${m.la}</i><ul>${m.t.map(t => `<li>${TRAITS[t]}</li>`).join('')}</ul></div></article>`).join('');
