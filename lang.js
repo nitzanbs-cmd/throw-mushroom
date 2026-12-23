@@ -2,7 +2,7 @@
 // Texts in index.html carry their English in data-en. Texts in the code use T(hebrew, english).
 let UI = 'he';
 try {
-  UI = JSON.parse(localStorage.getItem('fr.ui')) || (/[?&]en\b/.test(location.search) ? 'en' : 'he');
+  UI = /[?&]en\b/.test(location.search) ? 'en' : JSON.parse(localStorage.getItem('fr.ui')) || 'he';   // an English link always opens in English
   localStorage.setItem('fr.ui', JSON.stringify(UI));
 } catch { if (/[?&]en\b/.test(location.search)) UI = 'en'; }
 const T = (he, en) => UI === 'en' ? en : he;
@@ -15,6 +15,6 @@ if (UI === 'en') {
 }
 document.getElementById('ui').onclick = () => {
   try { localStorage.setItem('fr.ui', JSON.stringify(UI === 'en' ? 'he' : 'en')); } catch {}
-  location.href = location.pathname + (UI === 'en' ? '' : '?en') + location.hash;
-  if (!location.search && UI === 'he') location.reload();
+  const to = UI === 'en' ? '' : '?en';
+  if (location.search === to) location.reload(); else location.href = location.pathname + to + location.hash;
 };
