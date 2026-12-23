@@ -9,7 +9,7 @@
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Karantina:wght@400;700&display=swap">
-<link rel="stylesheet" href="style.css?v=9">
+<link rel="stylesheet" href="style.css?v=10">
 </head>
 <body>
 <div id="forest" aria-hidden="true"></div>
@@ -37,11 +37,6 @@
       <button class="second">כניסה</button>
     </form>
     <p id="homemsg" class="msg" role="status"></p>
-    <fieldset>
-      <legend>הרמה בניסיון מול המחשב</legend>
-      <label><input type="radio" name="level" value="easy"><span>מתחילים, 20 שניות</span></label>
-      <label><input type="radio" name="level" value="expert" checked><span>מומחים, 10 שניות</span></label>
-    </fieldset>
     <div class="row">
       <button id="solo" class="second">ניסיון מול המחשב</button>
       <button id="album" class="second">להכיר את הפטריות</button>
@@ -97,6 +92,13 @@
   <p class="by">רעיון ופיתוח המשחק: ניצן בר שמואל<br>בדיחות: ניצן וקלוד, שני נבגים שהתאחדו לתפטיר אחד</p>
 </dialog>
 
+<dialog id="pick" aria-labelledby="picktitle">
+  <h2 id="picktitle">באיזו רמה משחקים?</h2>
+  <button class="big" data-level="easy">מתחילים</button>
+  <button class="big" data-level="expert">מומחים</button>
+  <button id="pickx" class="plain">חזרה</button>
+</dialog>
+
 <dialog id="tell" aria-labelledby="ttitle">
   <form id="tform">
     <h2 id="ttitle">ספרו לנו</h2>
@@ -123,6 +125,6 @@
 <script src="draw.js?v=33"></script>
 <script src="net.js?v=7"></script>
 <script src="feedback.js?v=2"></script>
-<script src="app.js?v=33"></script>
+<script src="app.js?v=34"></script>
 </body>
 </html>
