@@ -9,7 +9,7 @@
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Karantina:wght@400;700&display=swap">
-<link rel="stylesheet" href="style.css?v=11">
+<link rel="stylesheet" href="style.css?v=12">
 </head>
 <body>
 <div id="forest" aria-hidden="true"></div>
@@ -19,6 +19,16 @@
   <div class="form">
     <h1>זרוק ת'פטרייה</h1>
     <p class="lead"><b>בואו נראה מי פה באמת מבין בפטריות!</b> נשלפת תכונה, והראשון שמעיף מהסל פטרייה מתאימה נפטר ממנה.<br>טעית?<br>הסל שלך רק מתמלא.<br>מי שמרוקן את הסל ראשון מנצח!</p>
+    <section class="rules" aria-labelledby="rulest">
+      <h2 id="rulest">החוקים</h2>
+      <ul>
+        <li>יש לך פטרייה מתאימה? נוגעים בה לפני שנגמר הזמן.</li>
+        <li>אין לך? לא זורקים, מחכים לסיבוב הבא.</li>
+        <li>זרקת נכון אבל לא ראשון? הקלף חוזר אליך.</li>
+        <li>טעית? הקלף חוזר, ומקבלים עוד אחד מהקופה.</li>
+        <li>קראתם את הבדיחה? לוחצים "המשיכו".</li>
+      </ul>
+    </section>
     <label class="field" for="me">איך קוראים לך?<input id="me" maxlength="16" autocomplete="given-name"></label>
     <fieldset>
       <legend>מה לכתוב כשזרקת ראשון?</legend>
@@ -125,6 +135,6 @@
 <script src="draw.js?v=34"></script>
 <script src="net.js?v=7"></script>
 <script src="feedback.js?v=2"></script>
-<script src="app.js?v=35"></script>
+<script src="app.js?v=36"></script>
 </body>
 </html>
