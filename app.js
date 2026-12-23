@@ -93,12 +93,9 @@ function startRound(base = {}) {
   stopTimers(); throws = {};
   Object.assign(G = { ...G }, base);
   const act = active(), holders = t => act.filter(p => G.hands[p.id].some(c => fits(c, t))).length;
-  // A trait that every person can answer. If there is none, the one that most of them can.
-  const people = act.filter(p => !p.bot), can = t => people.filter(p => G.hands[p.id].some(c => fits(c, t))).length;
-  const most = l => { const m = Math.max(0, ...l.map(can)); return l.filter(t => can(t) === m); }, all = T_IDS.filter(holders);
-  let pool = most(all.filter(t => !G.recent.includes(t)));
-  if (!pool.length || can(pool[0]) * 2 < people.length) pool = most(all.filter(t => t !== G.recent[G.recent.length - 1]));
-  if (!pool.length) pool = all;
+  // Any trait that someone at the table can answer. Having no matching mushroom and sitting a round out is part of the game.
+  let pool = T_IDS.filter(t => holders(t) && !G.recent.includes(t));
+  if (!pool.length) pool = T_IDS.filter(holders);
   if (!pool.length) return later(startRound, 3000);
   const race = pool.filter(t => holders(t) > 1);                      // mostly traits that several players hold
   if (race.length && Math.random() < .75) pool = race;
