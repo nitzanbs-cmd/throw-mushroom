@@ -141,3 +141,5 @@ select, textarea { font:inherit; color:inherit; background:#fff; border:2px soli
 #tell { max-height:94vh; overflow-y:auto; }
 
 #pick { text-align:center; } #pick .big { width:100%; margin-top:12px; }
+
+#next { color:var(--ink); font-weight:700; font-size:19px; min-width:150px; margin-top:4px; }
