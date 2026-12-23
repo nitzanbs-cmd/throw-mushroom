@@ -9,8 +9,9 @@ const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.f
 const sp = c => MUSHROOMS[c >> 1], CARDS = MUSHROOMS.length * 2;   // two cards (two pictures) for every species
 const fits = (c, t) => sp(c).t.includes(t);
 const T_IDS = Object.keys(TRAITS), MAX = 4;
-// ms: the clock after the trait appears, the break between rounds, and how fast the computer players throw
-const LEVELS = { expert: { limit: 10000, pause: 6000, bot: [3000, 6500] }, easy: { limit: 20000, pause: 9000, bot: [8000, 11000] } };
+// ms: the clock after the trait appears, and how fast the computer players throw
+const LEVELS = { expert: { limit: 10000, bot: [3000, 6500] }, easy: { limit: 20000, bot: [8000, 11000] } };
+const PATIENCE = 10000;                              // ms: after someone pressed "continue", how long the others may still read
 const GRACE = 1200;                                  // ms: wait for slower networks
 
 // On this computer every tab is a separate player, so a room can be tried with several tabs
@@ -79,24 +80,32 @@ function commit(patch) {
 const active = () => { const here = new Set(present().map(([id]) => id)); return G.players.filter(p => p.bot || here.has(p.id)); };
 
 const BOTS = ['פרימורדיה', 'נבג', 'תפטיר'].map((name, i) => ({ id: 'bot' + i, name, g: i ? 'm' : 'f', bot: true }));
+// The next card of a species the hand does not hold yet, so nobody sees the same mushroom twice
+const take = (deck, hand) => deck.splice(Math.max(0, deck.findIndex(c => !hand.some(h => h >> 1 === c >> 1))), 1)[0];
 function startGame() {                                                // the computer fills every free seat, up to MAX
   const bots = BOTS.map(b => ({ ...b }));
   const players = [...present().map(([id, p]) => ({ id, name: p.name, g: p.g })), ...bots].slice(0, MAX), n = players.length;
   const deck = shuffle([...Array(CARDS).keys()]), size = n <= 5 ? 7 : n === 6 ? 6 : 5, hands = {};
-  for (const p of players) hands[p.id] = deck.splice(0, size);
+  for (const p of players) { hands[p.id] = []; while (hands[p.id].length < size) hands[p.id].push(take(deck, hands[p.id])); }
   startRound({ game: ((G && G.game) || 0) + 1, round: 0, recent: [], players, hands, deck });
 }
 function startRound(base = {}) {
   stopTimers(); throws = {};
   Object.assign(G = { ...G }, base);
   const act = active(), holders = t => act.filter(p => G.hands[p.id].some(c => fits(c, t))).length;
-  let pool = T_IDS.filter(t => holders(t) && !G.recent.includes(t));
-  if (!pool.length) pool = T_IDS.filter(holders);
+  // A trait that every person can answer. If there is none, the one that most of them can.
+  const people = act.filter(p => !p.bot), can = t => people.filter(p => G.hands[p.id].some(c => fits(c, t))).length;
+  const most = l => { const m = Math.max(0, ...l.map(can)); return l.filter(t => can(t) === m); }, all = T_IDS.filter(holders);
+  let pool = most(all.filter(t => !G.recent.includes(t)));
+  if (!pool.length || can(pool[0]) * 2 < people.length) pool = most(all.filter(t => t !== G.recent[G.recent.length - 1]));
+  if (!pool.length) pool = all;
   if (!pool.length) return later(startRound, 3000);
   const race = pool.filter(t => holders(t) > 1);                      // mostly traits that several players hold
   if (race.length && Math.random() < .75) pool = race;
-  const trait = pool[Math.floor(Math.random() * pool.length)], wait = 2800 + Math.floor(Math.random() * 2200);   // time for a joke
-  commit({ phase: 'race', round: G.round + 1, trait, wait, recent: [...G.recent, trait].slice(-5), res: null, out: [], ...nextJokes(trait) });
+  const trait = pool[Math.floor(Math.random() * pool.length)], nj = nextJokes(trait);
+  G.j = nj.j;
+  const wait = Math.min(8500, 2500 + joke('wait').length * 60 + Math.floor(Math.random() * 800));   // a longer joke stays longer
+  commit({ phase: 'race', round: G.round + 1, trait, wait, recent: [...G.recent, trait].slice(-5), res: null, out: [], ready: [], ...nj });
   later(resolve, wait + level().limit + 1000);
   const k = G.game + '.' + G.round;
   for (const p of G.players.filter(p => p.bot)) {
@@ -105,7 +114,15 @@ function startRound(base = {}) {
     if (pickFrom.length) later(() => onAction(p.id, { k, card: pickFrom[Math.floor(Math.random() * pickFrom.length)], ms }), wait + ms);
   }
 }
+function onReady(id, a) {                                             // the next round starts when everyone has read the joke
+  if (!isHost() || G.phase !== 'result' || a.next !== G.game + '.' + G.round || (G.ready || []).includes(id) || !G.players.some(p => p.id === id)) return;
+  const ready = [...(G.ready || []), id];
+  if (active().every(p => p.bot || ready.includes(p.id))) return startRound();
+  commit({ ready });
+  if (ready.length === 1) later(startRound, PATIENCE);
+}
 function onAction(id, a) {
+  if (a.next) return onReady(id, a);
   if (!isHost() || G.phase !== 'race' || a.k !== G.game + '.' + G.round || throws[id] || !(a.ms >= 0 && a.ms <= level().limit) || !(G.hands[id] || []).includes(a.card)) return;
   const first = !Object.values(throws).some(x => x.ok);
   throws[id] = { card: a.card, ms: a.ms, ok: fits(a.card, G.trait) };
@@ -120,14 +137,13 @@ function resolve() {
   const win = all.find(x => x.ok) || null, wrong = all.filter(x => !x.ok), late = all.filter(x => x.ok && x !== win);
   const hands = { ...G.hands }, deck = [...G.deck];
   if (win) { hands[win.id] = hands[win.id].filter(c => c !== win.card); deck.push(win.card); }
-  for (const w of wrong) if (deck.length) { w.drew = deck.shift(); hands[w.id] = [...hands[w.id], w.drew]; }
+  for (const w of wrong) if (deck.length) { w.drew = take(deck, hands[w.id]); hands[w.id] = [...hands[w.id], w.drew]; }
   const over = win && !hands[win.id].length;
-  commit({ phase: over ? 'end' : 'result', hands, deck, res: { win, late, wrong } });
-  if (!over) later(startRound, level().pause);
+  commit({ phase: over ? 'end' : 'result', hands, deck, res: { win, late, wrong }, ready: [] });
 }
 function resume() {                                                   // host came back, or someone took over
   if (G.phase === 'race') startRound({ round: G.round });
-  else if (G.phase === 'result') { stopTimers(); later(startRound, level().pause); }
+  else if (G.phase === 'result') { stopTimers(); if ((G.ready || []).length) later(startRound, PATIENCE); }
 }
 let hostGone = 0;
 setInterval(() => {
@@ -140,7 +156,7 @@ setInterval(() => {
 }, 2000);
 
 /* ---------- every phone ---------- */
-let seen = '', goAt = 0, thrown = null, revealTimer = 0;
+let seen = '', rang = '', goAt = 0, thrown = null, revealTimer = 0;
 function apply(s) {
   const prev = G && G.hands && G.hands[me.id]; G = s;
   if (s.phase === 'lobby') return drawLobby();
@@ -154,12 +170,19 @@ function apply(s) {
   }
   if (s.phase === 'result' || s.phase === 'end') {
     clearTimeout(revealTimer); revealTimer = 0; seen = k; goAt = 0;
-    const mineWin = s.res.win && s.res.win.id === me.id, oops = s.res.wrong.some(w => w.id === me.id);
+    const fresh = rang !== k, mineWin = fresh && s.res.win && s.res.win.id === me.id, oops = fresh && s.res.wrong.some(w => w.id === me.id);
+    rang = k;
     if (mineWin) { beep(660, .1); beep(990, .22, .11); buzz([40, 40, 120]); } else if (oops) { beep(150, .35); buzz(300); }
   }
   draw(prev);
-  if (s.phase === 'end') setTimeout(() => { if (G && G.phase === 'end' && G.game === s.game) finish(); }, 2500);   // first let everyone see the last card
 }
+$('next').onclick = () => {                                           // "continue", or the results after the last card
+  if (!G) return;
+  if (G.phase === 'end') return finish();
+  if (G.phase !== 'result') return;
+  const a = { next: G.game + '.' + G.round };
+  if (isHost()) onAction(me.id, a); else { $('next').disabled = true; net.act(a); }
+};
 function toss(c) {
   if (!G || G.phase !== 'race' || !goAt || thrown !== null) return;
   const ms = Math.round(performance.now() - goAt);
@@ -240,19 +263,24 @@ function draw(prev) {
   $('mine').classList.toggle('joke', !!funny);
   $('mine').textContent = funny || `${bottom.name} · ${left === 1 ? 'קלף אחרון!' : left + ' קלפים'}`;
   const say = (s, k, b, t) => { $('call').dataset.s = s; $('kick').textContent = k; $('big').textContent = b; $('sub').textContent = t; };
+  $('next').hidden = true;
   if (net && !online) return say('', '', 'מתחברים מחדש…', '');
   const inGame = !!G.hands[me.id], q = TRAITS[G.trait];
   if (G.phase === 'race') {
     if (!goAt) say('', `סיבוב ${G.round}`, 'היכון…', inGame ? joke('wait') :'המשחק כבר התחיל, אפשר לצפות');
     else if (thrown !== null) say('thrown', q, he(thrown) + ' באוויר!', 'רגע, בודקים מי היה ראשון');
     else if (performance.now() - goAt >= level().limit) say('', q, 'נגמר הזמן!', '');
-    else say('go', '', q, inGame ? 'נוגעים בפטרייה מתאימה' : 'המשחק כבר התחיל, אפשר לצפות');
+    else say('go', '', q, inGame ? 'נוגעים בפטרייה מתאימה. אין לך? לא זורקים.' : 'המשחק כבר התחיל, אפשר לצפות');
   } else {
     const { win, late, wrong } = G.res, bits = win ? [he(win.card)] : [];
     for (const w of wrong) bits.push(`טעות של ${nameOf(w.id)}: ${he(w.card)}. ${joke('oops')}`);
     if (late.length) bits.push(`מאוחר מדי: ${late.map(x => nameOf(x.id)).join(', ')}`);
     if (!win && !wrong.length) bits.push(joke('none'));
+    if (inGame && ![win, ...late, ...wrong].some(x => x && x.id === me.id) && !G.hands[me.id].some(c => fits(c, G.trait))) bits.push('הפעם לא הייתה לך פטרייה מתאימה');
     say('', q, win ? flew(win) : wrong.length ? 'אף אחד לא נפטר מקלף' : 'נגמר הזמן!', bits.join(' · '));
+    const done = (G.ready || []).includes(me.id), b = $('next');
+    b.hidden = G.phase === 'result' && !inGame; b.disabled = done && G.phase === 'result';
+    b.textContent = G.phase === 'end' ? 'לתוצאות' : done ? 'מחכים לאחרים…' : 'המשיכו';
   }
 }
 
