@@ -139,3 +139,5 @@ dialog { margin:auto; border:3px solid var(--ink); border-radius:16px; backgroun
 select, textarea { font:inherit; color:inherit; background:#fff; border:2px solid var(--ink); border-radius:10px; padding:10px 12px; min-height:48px; width:100%; resize:vertical; }
 #tell #tweb { position:absolute; width:1px; height:1px; min-height:0; padding:0; border:0; opacity:0; pointer-events:none; }
 #tell { max-height:94vh; overflow-y:auto; }
+
+#pick { text-align:center; } #pick .big { width:100%; margin-top:12px; }
