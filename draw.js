@@ -1,10 +1,11 @@
 // איורים זמניים: לכל מין ציור משלו, לפי מספר הדף שלו באתר (mushrooms.js), עד שיהיו תמונות
-const INK = '#2a1710';
+const INK = '#5b3a22';
 let artN = 0;
 function art(m, bare) {
-  const S = `stroke="${INK}" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"`, n = v => +v.toFixed(1);
-  const p = (d, f, x = '') => `<path d="${d}" fill="${f}" ${S} ${x}/>`;
-  const el = (cx, cy, rx, ry, f, x = '') => `<ellipse cx="${n(cx)}" cy="${n(cy)}" rx="${n(rx)}" ry="${n(ry)}" fill="${f}" ${S} ${x}/>`;
+  const S = `stroke="${INK}" stroke-width=".9" stroke-linejoin="round" stroke-linecap="round"`, n = v => +v.toFixed(1);
+  const V = f => f === 'none' ? '' : 'filter="url(#vol)"';
+  const p = (d, f, x = '') => `<path d="${d}" fill="${f}" ${S} ${V(f)} ${x}/>`;
+  const el = (cx, cy, rx, ry, f, x = '') => `<ellipse cx="${n(cx)}" cy="${n(cy)}" rx="${n(rx)}" ry="${n(ry)}" fill="${f}" ${S} ${rx > 9 ? V(f) : ''} ${x}/>`;
   const line = (d, w = 1, c = INK, o = .55) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" opacity="${o}"/>`;
   const dots = (list, r, f, x = '') => list.map(([a, b]) => `<circle cx="${n(a)}" cy="${n(b)}" r="${r}" fill="${f}" ${x}/>`).join('');
   const range = (a, b, s) => { const o = []; for (let i = a; i <= b + 1e-6; i += s) o.push(i); return o; };
@@ -17,13 +18,13 @@ function art(m, bare) {
 
   /* מה יש מתחת */
   const G = {
-    soil: () => `<path d="M0,106 Q50,99 100,106 V120 H0 Z" fill="#8f7a4a"/>`,
-    grass: () => `<path d="M0,106 Q50,99 100,106 V120 H0 Z" fill="#7c8a45"/>` + line(range(4, 96, 7).map((x, i) => `M${x},112 q${i % 2 ? 3 : -3},-8 ${i % 2 ? 5 : -4},-13`).join(' '), 1.8, '#4f7a35', 1),
-    sand: () => `<path d="M0,106 Q50,99 100,106 V120 H0 Z" fill="#ecd59a"/>` + dots(range(6, 94, 8).map((x, i) => [x, 110 + (i * 5) % 7]), .9, '#a07c34'),
+    soil: () => `<path d="M3,107 Q18,99 50,101 Q84,99 97,107 Q92,117 50,117 Q8,117 3,107 Z" fill="#b49a6c" filter="url(#wash)"/><path d="M14,110 Q40,104 88,110 Q60,116 14,110 Z" fill="#8d7146" filter="url(#wash)" opacity=".8"/>`,
+    grass: () => `<path d="M3,107 Q18,99 50,101 Q84,99 97,107 Q92,117 50,117 Q8,117 3,107 Z" fill="#a9b36a" filter="url(#wash)"/><path d="M14,110 Q40,104 88,110 Q60,116 14,110 Z" fill="#7d8d45" filter="url(#wash)" opacity=".8"/><path d="M6.0,108 q-1,-2 -1,-4 M8.0,113 q1,-2.5 0,-5 M9.9,112 q-1,-3 1,-6 M11.8,111 q1,-3.5 -1,-7 M13.8,110 q-1,-4 0,-8 M15.8,109 q1,-4.5 1,-9 M17.7,108 q-1,-2 -1,-4 M19.6,113 q1,-2.5 0,-5 M21.6,112 q-1,-3 1,-6 M23.6,111 q1,-3.5 -1,-7 M25.5,110 q-1,-4 0,-8 M27.4,109 q1,-4.5 1,-9 M29.4,108 q-1,-2 -1,-4 M31.3,113 q1,-2.5 0,-5 M33.3,112 q-1,-3 1,-6 M35.3,111 q1,-3.5 -1,-7 M37.2,110 q-1,-4 0,-8 M39.1,109 q1,-4.5 1,-9 M41.1,108 q-1,-2 -1,-4 M43.0,113 q1,-2.5 0,-5 M45.0,112 q-1,-3 1,-6 M46.9,111 q1,-3.5 -1,-7 M48.9,110 q-1,-4 0,-8 M50.9,109 q1,-4.5 1,-9 M52.8,108 q-1,-2 -1,-4 M54.8,113 q1,-2.5 0,-5 M56.7,112 q-1,-3 1,-6 M58.6,111 q1,-3.5 -1,-7 M60.6,110 q-1,-4 0,-8 M62.5,109 q1,-4.5 1,-9 M64.5,108 q-1,-2 -1,-4 M66.4,113 q1,-2.5 0,-5 M68.4,112 q-1,-3 1,-6 M70.3,111 q1,-3.5 -1,-7 M72.3,110 q-1,-4 0,-8 M74.3,109 q1,-4.5 1,-9 M76.2,108 q-1,-2 -1,-4 M78.1,113 q1,-2.5 0,-5 M80.1,112 q-1,-3 1,-6 M82.0,111 q1,-3.5 -1,-7 M84.0,110 q-1,-4 0,-8 M86.0,109 q1,-4.5 1,-9 M87.9,108 q-1,-2 -1,-4 M89.8,113 q1,-2.5 0,-5 M91.8,112 q-1,-3 1,-6 M93.8,111 q1,-3.5 -1,-7" stroke="#6f8540" stroke-width=".8" fill="none" stroke-linecap="round"/>`,
+    sand: () => `<path d="M3,107 Q18,99 50,101 Q84,99 97,107 Q92,117 50,117 Q8,117 3,107 Z" fill="#ecd9a6" filter="url(#wash)"/><path d="M14,110 Q40,104 88,110 Q60,116 14,110 Z" fill="#d8bd80" filter="url(#wash)" opacity=".8"/>` + dots(range(6, 94, 8).map((x, i) => [x, 110 + (i * 5) % 7]), .9, '#a07c34'),
     needles: () => G.soil() + line('M8,112 l14,-4 M10,109 l12,4 M30,115 l15,-2 M62,113 l14,3 M66,116 l12,-5 M84,110 l12,4', 1.4, '#4c3a1c', 1),
     leaves: () => G.soil() + p('M8,113 q8,-9 18,-3 q-7,8 -18,3 Z', '#c07a2e') + p('M74,114 q9,-9 19,-2 q-9,7 -19,2 Z', '#a65a28') + line('M9,113 l15,-3 M75,114 l16,-2', .9),
     log: (c = '#8a5a34') => p('M4,102 H94 V117 H4 Z', c) + line('M8,107 H60 M30,111 H88 M10,114 H40', 1) + el(94, 109.5, 3.6, 7.5, '#d2a56c') + line('M94,106 v7', .8),
-    tree: () => `<path d="M72,0 C76,50 76,84 62,108 H100 V0 Z" fill="#a98a68" stroke="${INK}" stroke-width="1.2"/>` + line('M82,4 C85,40 84,70 79,100 M91,2 C93,40 92,70 91,102', 1.2) + G.soil(),
+    tree: () => `<path d="M72,0 C76,50 76,84 62,108 H100 V0 Z" fill="#b79a78" filter="url(#vol)"/>` + line('M82,4 C85,40 84,70 79,100 M91,2 C93,40 92,70 91,102', 1.2) + G.soil(),
     burnt: () => `<path d="M0,106 Q50,99 100,106 V120 H0 Z" fill="#3b3532"/>` + line('M10,114 l8,-4 M78,112 l10,3 M30,116 l6,-3', 3, '#0f0c0b', 1),
   };
   const on = (k, ...a) => bare ? '' : G[k](...a);
@@ -90,7 +91,7 @@ function art(m, bare) {
     716: () => on('needles') + shroom({ y: 50, r: 39, h: 33, w: 13, cap: '#cf8a34', hym: '#f0d64a', stem: '#f2e3a0', under: 'pores', tex: specks('#a5672a', 1.1) }) + shine(27, 32) + line('M56,20 L82,34 M58,19 L76,40', 1.6, '#4c3a1c', 1) + drop(80, 46, '#f0d9a0') + drop(22, 48, '#f0d9a0', .8),
     85: () => on('leaves') + shroom({ y: 52, r: 44, h: 42, w: 24, b: 32, sw: 6, cap: '#4a2d1c', hym: '#f3ecd4', stem: '#bd9468', under: 'pores', tex: mesh('#f0dcb8'), top: (...q) => cracks('#a07a56')(...q) + `<path d="M14,40 Q24,20 44,16" fill="none" stroke="#7a5236" stroke-width="7" stroke-linecap="round"/>` }),
     110: () => on('leaves') + shroom({ y: 46, r: 41, h: 32, w: 22, b: 50, sw: 14, cap: '#c4beb0', hym: '#d2331f', stem: '#e2694a', under: 'pores', tex: both((x, y) => `<rect x="0" y="${y}" width="100" height="20" fill="#f0c04a"/>`, mesh('#a51d12')) }) + stain(56, 28, '#2a6bb5'),
-    86: () => (bare ? '' : `<path d="M0,96 Q50,90 100,96 V120 H0 Z" fill="#8f7a4a"/>`) + shroom({ y: 45, r: 40, h: 32, w: 24, b: 3, base: 117, sw: 12, root: 1, cap: '#f8f4ea', hym: '#f2dc3c', stem: '#f4e9b8', under: 'pores', top: cracks('#b9a98a') }) + stain(20, 47, '#2a6bb5', .8),
+    86: () => (bare ? '' : `<path d="M4,98 Q50,90 96,98 V116 H4 Z" fill="#a88f60" filter="url(#wash)"/>`) + shroom({ y: 45, r: 40, h: 32, w: 24, b: 3, base: 117, sw: 12, root: 1, cap: '#f8f4ea', hym: '#f2dc3c', stem: '#f4e9b8', under: 'pores', top: cracks('#b9a98a') }) + stain(20, 47, '#2a6bb5', .8),
     94: () => on('leaves') + shroom({ y: 50, r: 38, h: 36, w: 27, b: 27, sw: 9, cap: '#c9a052', hym: '#ffe02e', stem: '#f8e98e', under: 'pores', top: (x, y, r, h) => cracks('#fff0bd')(x, y, r, h) + dots(range(-34, 34, 6).flatMap((a, i) => range(4, 34, 6).map(b => [x + a + (b % 4), y - b - i % 3])), 1, '#8a6a2a', 'opacity=".7"') }),
     95: () => on('leaves') + shroom({ y: 48, r: 39, h: 33, w: 21, b: 25, sw: 4, cap: '#c9505a', hym: '#f0702a', stem: '#ffd84a', under: 'pores', top: (x, y) => `<path d="M8,50 Q30,30 92,50 Z" fill="#e79a86" opacity=".8"/>` }) + `<path d="M43,74 q7,-6 14,0 q3,8 -4,12 q-10,2 -10,-12 Z" fill="#2a6bb5" stroke="${INK}"/>`,
     386: () => on('leaves') + shroom({ y: 48, r: 38, h: 36, w: 19, b: 26, sw: 5, cap: '#d39a3c', hym: '#f3d768', stem: '#f1d890', under: 'pores', tex: specks('#4a2f1a', 1.9), top: both(cracks('#8a5a20')) }) + stain(20, 38, '#221815', .8),
@@ -139,7 +140,7 @@ function art(m, bare) {
     578: () => on('sand') + p('M24,46 Q22,22 40,22 L50,30 L60,20 Q80,24 76,50 Q72,80 62,106 H38 Q28,78 24,46 Z', '#8a5a2c') + clip('M24,46 Q22,22 40,22 L50,30 L60,20 Q80,24 76,50 Q72,80 62,106 H38 Q28,78 24,46 Z', range(34, 80, 9).map((y, i) => range(24, 80, 9).map(x => el(x + (i % 2 ? 4.5 : 0), y, 3.8, 3.8, ['#ffd24a', '#c98a2c', '#f0e0a0'][(i + x) % 3]))).flat().join('')) + puff(60, 12),
     688: () => on('sand') + p('M50,100 L20,113 L29,90 L3,76 L31,70 L24,42 L46,60 L64,38 L69,64 L97,66 L75,82 L84,109 Z', '#e8b63c') + el(50, 79, 19, 14, '#3c2c34') + dots([[42, 76], [52, 72], [60, 80], [48, 86], [56, 88]], 1.6, '#8a6f7a') + puff(48, 58),
     684: () => on('soil') + p('M10,58 L23,72 L29,50 L42,70 L50,48 L58,70 L71,50 L77,72 L90,58 Q94,108 50,110 Q6,108 10,58 Z', '#f0e8da') + el(50, 80, 31, 13, '#9a5fb0') + el(50, 83, 20, 7, '#6d3a86'),
-    651: () => (bare ? '' : `<path d="M0,92 Q50,84 100,92 V120 H0 Z" fill="#b59a5c"/>`) + p('M16,76 Q10,52 34,46 Q50,36 68,48 Q92,54 84,80 Q78,102 48,102 Q22,102 16,76 Z', '#d9b13a') + line('M24,62 q12,6 10,20 q10,2 14,14 M52,46 q-4,12 8,18 q0,12 12,18 M80,62 q-10,2 -10,12', 1.8, '#7a5a1c', 1) + stain(52, 60, '#ffe100', 1.1) + (bare ? '' : `<path d="M0,98 Q20,92 34,98 Q56,106 78,97 Q90,93 100,97 V120 H0 Z" fill="#a0854a"/>` + line('M22,96 q-8,8 -16,7 M78,98 q8,10 17,9 M46,102 q2,8 -4,13', 1.8, '#f0dca0', 1)),
+    651: () => (bare ? '' : `<path d="M4,94 Q50,86 96,94 V116 H4 Z" fill="#cdb47c" filter="url(#wash)"/>`) + p('M16,76 Q10,52 34,46 Q50,36 68,48 Q92,54 84,80 Q78,102 48,102 Q22,102 16,76 Z', '#d9b13a') + line('M24,62 q12,6 10,20 q10,2 14,14 M52,46 q-4,12 8,18 q0,12 12,18 M80,62 q-10,2 -10,12', 1.8, '#7a5a1c', 1) + stain(52, 60, '#ffe100', 1.1) + (bare ? '' : `<path d="M0,98 Q20,92 34,98 Q56,106 78,97 Q90,93 100,97 V120 H0 Z" fill="#b2965c" filter="url(#wash)"/>` + line('M22,96 q-8,8 -16,7 M78,98 q8,10 17,9 M46,102 q2,8 -4,13', 1.8, '#f0dca0', 1)),
     80: () => on('sand') + p('M46,24 L42,102 H58 L54,24 Z', '#b5916a') + line(range(32, 96, 7).map((y, i) => `M45,${y} l-7,5 M55,${y + 3} l7,5 M50,${y + 1} l-3,5`).join(' '), 1.8, '#6a4526', 1) + p('M34,96 l5,-8 l6,6 l5,-8 l5,8 l6,-6 l5,8 Q70,112 50,112 Q30,112 34,96 Z', '#fffaf0') + p('M28,26 Q30,8 50,8 Q70,8 72,26 Q50,33 28,26 Z', '#8a4f28') + p('M34,14 Q50,4 66,14 Q50,18 34,14 Z', '#f0e6d2') + puff(66, 24),
     74: () => on('log', '#6d4a30') + p('M22,102 Q2,58 30,30 Q62,4 84,34 Q100,66 66,82 Q48,88 44,102 Z', '#8a3f36') + p('M34,90 Q14,58 38,40 Q62,24 74,44 Q82,62 60,68 Q44,72 42,90', '#c27a6a') + line('M38,86 Q30,62 46,48 M42,80 Q44,62 62,52 M36,70 Q32,56 44,44 M50,66 Q60,64 68,54', 2, '#6d2a24', .9),
     717: () => on('log') + p('M14,60 Q8,36 36,32 Q62,30 60,52 Q56,70 26,76 Z', '#c9a24a') + line(range(0, 1, .14).map(t => `M22,74 Q${n(20 + t * 26)},${n(54 + t * 8)} ${n(14 + t * 44)},${n(44 - Math.sin(t * 3.1) * 8 + t * 6)}`).join(' '), 1.3, '#8a5a1c', 1) + p('M30,104 Q22,66 58,56 Q96,52 94,82 Q86,104 48,106 Z', '#d9b45a') + line(range(0, 1, .11).map(t => `M36,102 q${n(4 + t * 14)},${n(-14 + t * 8)} ${n(8 + t * 24)},${n(-20 + t * 12)} t${n(2 + t * 24)},${n(-18 + t * 14)}`).join(' '), 1.5, '#8a5a1c', 1),
@@ -149,7 +150,9 @@ function art(m, bare) {
   function fibresTop(x, y, r, h) { return `<ellipse cx="${x}" cy="${y - h + 2}" rx="${r * .4}" ry="4" fill="#5f4b3e"/>` + radial('#5f4b3e', 1)(x, y, r, h); }
   return `<svg viewBox="0 0 100 120" aria-hidden="true">${(D[m.id] || D[11])()}</svg>`;
 }
-const picture = (m, k = 0) => m.photos ? `<img src="${m.photos[k].src}" alt="">` : k ? `<span class="flip">${art(m)}</span>` : art(m);
+const HERS = { 485: 'morel_moss' };
+const AI = [110, 566, 163, 48, 378, 716, 409, 502, 319, 836, 771, 130, 43, 85, 433, 74, 80, 127, 180, 684, 585, 40, 446, 523, 578, 686, 688, 86, 94, 95, 386, 140, 160, 172, 439, 276, 325, 415, 575, 26, 629, 627, 651, 678, 717, 747, 753];
+const picture = (m, k = 0) => `<img class="her${k ? ' flipx' : ''}" src="${HERS[m.id] ? 'pics/' + m.id + '.webp?v=4' : (AI.includes(m.id) ? 'pics/' + m.id + '.webp?v=4' : 'baked/' + m.id + '.webp')}" alt="">`;
 
 // The forest behind everything: three depths of trunks, bushes, soil and small ferns
 function forest(el) {
@@ -161,3 +164,16 @@ function forest(el) {
   const floor = H * .74;
   el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${trunks(Math.ceil(W / 42), 7, floor - 30, '#9cb58a', .8)}${bushes(floor - 34, 34, '#86a672')}${trunks(Math.ceil(W / 95), 15, floor, '#6b7a55', .85)}${bushes(floor - 6, 26, '#5d7f4d')}${trunks(Math.ceil(W / 230), 34, floor + 26, '#4a3524', 1)}<path d="M0,${n(floor + 22)} Q${W / 2},${n(floor - 2)} ${W},${n(floor + 26)} V${H} H0 Z" fill="#54402a"/><path d="M0,${n(H * .9)} Q${W / 2},${n(H * .85)} ${W},${n(H * .92)} V${H} H0 Z" fill="#3c2c1c"/><path d="${fern(W * .07, H * .97, 1.3)}${fern(W * .93, H * .95, 1.5)}${fern(W * .72, H * .83, .8)}${fern(W * .28, H * .82, .7)}" fill="none" stroke="#6d9a4c" stroke-width="2.2" stroke-linecap="round"/></svg>`;
 }
+document.body.insertAdjacentHTML('afterbegin', `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<filter id="vol" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+ <feGaussianBlur in="SourceAlpha" stdDeviation="4.6" result="b"/>
+ <feDiffuseLighting in="b" surfaceScale="6" diffuseConstant="1.3" lighting-color="#fffaf0" result="l"><feDistantLight azimuth="235" elevation="52"/></feDiffuseLighting>
+ <feComposite in="SourceGraphic" in2="l" operator="arithmetic" k1=".62" k2=".46" result="lit"/>
+ <feTurbulence type="fractalNoise" baseFrequency=".55 .16" numOctaves="3" seed="4" result="n"/>
+ <feColorMatrix in="n" values="0 0 0 0 .30  0 0 0 0 .18  0 0 0 0 .08  0 0 0 -1.5 .95" result="g"/>
+ <feComposite in="g" in2="SourceAlpha" operator="in" result="g2"/>
+ <feComponentTransfer in="g2" result="g3"><feFuncA type="linear" slope=".2"/></feComponentTransfer>
+ <feMerge result="m"><feMergeNode in="lit"/><feMergeNode in="g3"/></feMerge><feComposite in="m" in2="SourceAlpha" operator="in"/>
+</filter>
+<filter id="wash" x="-20%" y="-60%" width="140%" height="220%"><feTurbulence type="fractalNoise" baseFrequency=".09 .16" numOctaves="4" seed="8" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="9" xChannelSelector="R" yChannelSelector="G" result="d"/><feGaussianBlur in="d" stdDeviation=".9" result="e"/><feColorMatrix in="n" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 1.9" result="h"/><feComposite in="e" in2="h" operator="in"/></filter>
+</defs></svg>`);

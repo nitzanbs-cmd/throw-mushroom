@@ -145,3 +145,20 @@ select, textarea { font:inherit; color:inherit; background:#fff; border:2px soli
 #next { color:var(--ink); font-weight:700; font-size:19px; min-width:150px; margin-top:4px; }
 
 .rules h2 { font-size:30px; margin-bottom:4px; } .rules ul { padding:0 20px 0 0; display:grid; gap:3px; } .rules li::marker { color:var(--red); }
+
+/* DRAFT: the look of the pocket guide */
+:root { --paper:#fffdf6; --red:#b01313; --ink:#33241a; }
+body, #forest { background:#fdf7e6 !important; }
+.card, #call, button, .btn, input, .form, #lobby { border-width:1px !important; }
+.card { border-color:#cbb592 !important; box-shadow:0 2px 5px #6b4a2a33; border-radius:8px; } .card .pc { background:#fffdf6; } .card .nm { color:#33241a; }
+.card img.her, .pg img.her { object-fit:contain; padding:5%; mix-blend-mode:multiply; } .flipx { transform:scaleX(-1); }
+.pg .pc { background:#fffdf6; }
+#call { background:#fffdf6; color:#33241a; border-color:#cbb592; box-shadow:0 2px 8px #6b4a2a26; } #call[data-s=thrown] { background:#5f7a3a; }
+#call[data-s=go] { background-image:none; }
+.backs i { background:radial-gradient(circle at 50% 42%, #b01313 0 5px, #0000 5.6px), linear-gradient(#b01313,#b01313) 50% 72%/3px 11px no-repeat, #fffdf6; border:1px solid #b99b70; }
+.form, #lobby { background:#fffdf6e8; border-color:#dcc9a4; }
+#forest { background:radial-gradient(120% 60% at 50% 0, #fffdf5, #fdf7e6 60%, #f3e8cb) !important; }
+#forest img { position:absolute; bottom:0; opacity:.5; mix-blend-mode:multiply; -webkit-mask:radial-gradient(closest-side, #000 60%, #0000); mask:radial-gradient(closest-side, #000 60%, #0000); }
+#forest .f1 { right:-60px; width:min(75vw,420px); } #forest .f2 { left:-50px; width:min(62vw,360px); }
+#party img { border-radius:0 !important; }
+#big, #kick { text-shadow:none; }

@@ -297,7 +297,7 @@ function party() {
   const fly = (e, first) => {
     if (!$('end').open || !e.isConnected) return;
     const m = MUSHROOMS[Math.floor(Math.random() * MUSHROOMS.length)], k = R(.6, 1.35), side = Math.random();
-    e.innerHTML = art(m, true); e.style.width = size * k + 'px';
+    e.innerHTML = picture(m); e.style.width = size * k + 'px';
     const x0 = side < .6 ? R(0, W) : side < .8 ? -size : W + size, y0 = side < .6 ? H + size : R(H * .4, H);
     const x2 = x0 < 0 ? R(W * .5, W + size) : x0 > W ? R(-size, W * .5) : x0 + R(-W * .5, W * .5), top = R(-H * .1, H * .45), spin = R(-900, 900);
     const at = (x, y, r) => `translate(${x}px,${y}px) translate(-50%,-50%) rotate(${r}deg)`;
@@ -393,7 +393,7 @@ $('album').onclick = () => {
 };
 $('bookx').onclick = () => show('home');
 $('me').value = me.name; drawFan(); drawMute();
-new ResizeObserver(() => forest($('forest'))).observe($('forest'));
+$('forest').innerHTML = '<img class="f1" src="pics/morel_moss.webp" alt=""><img class="f2" src="pics/log_group.webp" alt="">';
 const hash = () => (/^#(\d{4})$/.exec(location.hash) || [])[1];
 if (hash()) {
   $('code').value = hash();
