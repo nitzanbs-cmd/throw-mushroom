@@ -9,7 +9,7 @@
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Karantina:wght@400;700&display=swap">
-<link rel="stylesheet" href="style.css?v=13">
+<link rel="stylesheet" href="style.css?v=14">
 </head>
 <body>
 <div id="forest" aria-hidden="true"></div>
@@ -17,76 +17,78 @@
 <main id="home">
   <div id="fan" aria-hidden="true"></div>
   <div class="form">
-    <h1>זרוק ת'פטרייה</h1>
-    <p class="lead"><b>בואו נראה מי פה באמת מבין בפטריות!</b> נשלפת תכונה, והראשון שמעיף מהסל פטרייה מתאימה נפטר ממנה.<br>טעית?<br>הסל שלך רק מתמלא.<br>מי שמרוקן את הסל ראשון מנצח!</p>
+    <button id="ui" type="button" class="plain" lang="en" data-en="עברית">English</button>
+    <h1 data-en="Throw the Shroom!">זרוק ת'פטרייה</h1>
+    <p class="lead" data-en="<b>Let's see who really knows mushrooms!</b> A trait comes up. The first to throw a matching mushroom gets rid of it.<br>Wrong?<br>Your basket just gets fuller.<br>First empty basket wins!"><b>בואו נראה מי פה באמת מבין בפטריות!</b> נשלפת תכונה, והראשון שמעיף מהסל פטרייה מתאימה נפטר ממנה.<br>טעית?<br>הסל שלך רק מתמלא.<br>מי שמרוקן את הסל ראשון מנצח!</p>
     <section class="rules" aria-labelledby="rulest">
-      <h2 id="rulest">החוקים</h2>
+      <h2 id="rulest" data-en="The rules">החוקים</h2>
       <ul>
-        <li>יש לך פטרייה מתאימה? נוגעים בה לפני שנגמר הזמן.</li>
-        <li>אין לך? לא זורקים, מחכים לסיבוב הבא.</li>
-        <li>זרקת נכון אבל לא ראשון? הקלף חוזר אליך.</li>
-        <li>טעית? הקלף חוזר, ומקבלים עוד אחד מהקופה.</li>
+        <li data-en="Got a matching mushroom? Tap it before time runs out.">יש לך פטרייה מתאימה? נוגעים בה לפני שנגמר הזמן.</li>
+        <li data-en="Don't have one? Don't throw. Wait for the next round.">אין לך? לא זורקים, מחכים לסיבוב הבא.</li>
+        <li data-en="Right, but not first? Your card comes back.">זרקת נכון אבל לא ראשון? הקלף חוזר אליך.</li>
+        <li data-en="Wrong? Your card comes back, with another from the pile.">טעית? הקלף חוזר, ומקבלים עוד אחד מהקופה.</li>
       </ul>
     </section>
-    <label class="field" for="me">איך קוראים לך?<input id="me" maxlength="16" autocomplete="given-name"></label>
-    <fieldset>
+    <label class="field" for="me"><span data-en="What's your name?">איך קוראים לך?</span><input id="me" maxlength="16" autocomplete="given-name"></label>
+    <fieldset class="heonly">
       <legend>מה לכתוב כשזרקת ראשון?</legend>
       <label><input type="radio" name="g" value="f"><span>העיפה</span></label>
       <label><input type="radio" name="g" value="m"><span>העיף</span></label>
     </fieldset>
-    <fieldset>
+    <fieldset class="heonly">
       <legend>השמות על הקלפים שלי</legend>
       <label><input type="radio" name="lang" value="he" checked><span>עברית</span></label>
       <label><input type="radio" name="lang" value="la"><span dir="ltr"><i>Latin</i></span></label>
     </fieldset>
-    <button id="go" class="big">פתיחת חדר</button>
+    <button id="go" class="big" data-en="Open a room">פתיחת חדר</button>
     <form id="join">
-      <label for="code">יש לך קוד?</label>
-      <input id="code" inputmode="numeric" maxlength="4" placeholder="4 ספרות" autocomplete="off">
-      <button class="second">כניסה</button>
+      <label for="code" data-en="Got a code?">יש לך קוד?</label>
+      <input id="code" inputmode="numeric" maxlength="4" placeholder="4 ספרות" data-en-ph="4 digits" autocomplete="off">
+      <button class="second" data-en="Join">כניסה</button>
     </form>
     <p id="homemsg" class="msg" role="status"></p>
     <div class="row">
-      <button id="solo" class="second">ניסיון מול המחשב</button>
-      <button id="album" class="second">להכיר את הפטריות</button>
+      <button id="solo" class="second" data-en="Play the computer">ניסיון מול המחשב</button>
+      <button id="album" class="second" data-en="Meet the mushrooms">להכיר את הפטריות</button>
     </div>
+    <button id="winners" type="button" class="second" data-en="Winners' table" hidden>טבלת המנצחים</button>
     <div class="row tellrow" hidden>
-      <button type="button" class="second" data-tell="joke">יש לי בדיחה</button>
-      <button type="button" class="second" data-tell="bug">דיווח או חוות דעת</button>
+      <button type="button" class="second" data-tell="joke" data-en="I have a joke">יש לי בדיחה</button>
+      <button type="button" class="second" data-tell="bug" data-en="Report or feedback">דיווח או חוות דעת</button>
     </div>
-    <p class="by">רעיון ופיתוח המשחק: ניצן בר שמואל<br>בדיחות: ניצן וקלוד, שני נבגים שהתאחדו לתפטיר אחד</p>
+    <p class="by" data-en="Game idea and development: Nitzan Bar Shmuel<br>Jokes: Nitzan and Claude, two spores that fused into one mycelium">רעיון ופיתוח המשחק: ניצן בר שמואל<br>בדיחות: ניצן וקלוד, שני נבגים שהתאחדו לתפטיר אחד</p>
   </div>
 </main>
 
 <main id="lobby" hidden>
-  <h2>מחכים לחברים</h2>
+  <h2 data-en="Waiting for friends">מחכים לחברים</h2>
   <div id="qr"></div>
-  <p class="code">קוד החדר <b id="roomcode"></b></p>
+  <p class="code"><span data-en="Room code">קוד החדר</span> <b id="roomcode"></b></p>
   <p id="localnote" class="msg" hidden>זו גרסת ניסיון על המחשב הזה. טלפונים יוכלו להיכנס רק אחרי שהמשחק יפורסם.</p>
   <div class="row">
-    <a id="wa" class="btn second" target="_blank" rel="noopener">שליחה בוואטסאפ</a>
-    <button id="copy" class="second">העתקת הקישור</button>
+    <a id="wa" class="btn second" target="_blank" rel="noopener" data-en="Send on WhatsApp">שליחה בוואטסאפ</a>
+    <button id="copy" class="second" data-en="Copy the link">העתקת הקישור</button>
   </div>
   <ul id="who"></ul>
   <p id="lobbymsg" class="msg" role="status"></p>
-  <button id="start" class="big">מתחילים</button>
-  <button class="plain" data-exit>חזרה</button>
+  <button id="start" class="big" data-en="Start">מתחילים</button>
+  <button class="plain" data-exit data-en="Back">חזרה</button>
 </main>
 
 <main id="game" hidden>
   <div id="table">
-    <button class="corner c1" data-exit>יציאה</button>
+    <button class="corner c1" data-exit data-en="Exit">יציאה</button>
     <button id="mute" class="corner c2" aria-pressed="false">צליל</button>
     <div class="seat top"></div><div class="seat left"></div><div class="seat right"></div>
-    <section id="call"><div id="clock" aria-hidden="true" hidden><b></b></div><p id="kick"></p><h2 id="big" role="status"></h2><p id="sub"></p><button id="next" class="second" hidden>המשיכו</button></section>
+    <section id="call"><div id="clock" aria-hidden="true" hidden><b></b></div><p id="kick"></p><h2 id="big" role="status"></h2><p id="sub"></p><button id="next" class="second" hidden data-en="Continue">המשיכו</button></section>
   </div>
   <p id="mine"></p>
   <div id="hand"></div>
 </main>
 
 <main id="book" hidden>
-  <header><h2>50 הפטריות</h2><button id="bookx" class="second">חזרה</button></header>
-  <p class="lead">האיורים זמניים, עד שיהיו תמונות. השמות והתכונות לפי האתר "פטריות בישראל".</p>
+  <header><h2 id="bookt"></h2><button id="bookx" class="second" data-en="Back">חזרה</button></header>
+  <p class="lead" data-en="Names and traits follow the website &quot;Mushrooms of Israel&quot; (mushrooms.org.il).">השמות והתכונות לפי האתר "פטריות בישראל".</p>
   <div id="pages"></div>
 </main>
 
@@ -95,35 +97,48 @@
   <h2 id="ewho"></h2>
   <p id="ejoke"></p>
   <ol id="etable"></ol>
+  <section id="score" hidden>
+    <p id="pts"></p>
+    <form id="sform"><input id="sname" maxlength="16" autocomplete="off" aria-labelledby="pts"><button class="second" data-en="Enter the winners' table">לטבלת המנצחים</button></form>
+    <p id="smsg" class="msg" role="status"></p>
+  </section>
   <p id="emsg" class="msg"></p>
-  <div class="row"><button id="again" class="big">עוד משחק</button><button class="plain" data-exit>יציאה</button></div>
-  <div class="row tellrow" hidden><button type="button" class="plain" data-tell="joke">יש לי בדיחה</button><button type="button" class="plain" data-tell="opinion">איך היה?</button></div>
-  <p class="by">רעיון ופיתוח המשחק: ניצן בר שמואל<br>בדיחות: ניצן וקלוד, שני נבגים שהתאחדו לתפטיר אחד</p>
+  <div class="row"><button id="again" class="big" data-en="Play again">עוד משחק</button><button class="plain" data-exit data-en="Exit">יציאה</button></div>
+  <div class="row tellrow" hidden><button type="button" class="plain" data-tell="joke" data-en="I have a joke">יש לי בדיחה</button><button type="button" class="plain" data-tell="opinion" data-en="How was it?">איך היה?</button></div>
+  <p class="by" data-en="Game idea and development: Nitzan Bar Shmuel<br>Jokes: Nitzan and Claude, two spores that fused into one mycelium">רעיון ופיתוח המשחק: ניצן בר שמואל<br>בדיחות: ניצן וקלוד, שני נבגים שהתאחדו לתפטיר אחד</p>
 </dialog>
 
 <dialog id="pick" aria-labelledby="picktitle">
-  <h2 id="picktitle">באיזו רמה משחקים?</h2>
-  <button class="big" data-level="easy">מתחילים</button>
-  <button class="big" data-level="expert">מומחים</button>
-  <button id="pickx" class="plain">חזרה</button>
+  <h2 id="picktitle" data-en="Which level?">באיזו רמה משחקים?</h2>
+  <button class="big" data-level="easy" data-en="Beginners">מתחילים</button>
+  <button class="big" data-level="expert" data-en="Experts">מומחים</button>
+  <button id="pickx" class="plain" data-en="Back">חזרה</button>
+</dialog>
+
+<dialog id="board" aria-labelledby="bt">
+  <h2 id="bt" data-en="They beat the computer">ניצחו את המחשב</h2>
+  <ol id="blist"></ol>
+  <p id="bmsg" class="msg" role="status"></p>
+  <p id="bhow" data-en="10 points for every mushroom you throw first, plus up to 10 for speed. A mistake costs 30. Experts score double.">10 נקודות על כל פטרייה שעפה ראשונה, ועוד עד 10 על מהירות. טעות מורידה 30. במומחים הכול כפול.</p>
+  <button id="boardx" class="plain" data-en="Close">סגירה</button>
 </dialog>
 
 <dialog id="tell" aria-labelledby="ttitle">
   <form id="tform">
-    <h2 id="ttitle">ספרו לנו</h2>
+    <h2 id="ttitle" data-en="Tell us">ספרו לנו</h2>
     <fieldset>
-      <legend>מה שולחים?</legend>
-      <label><input type="radio" name="ttype" value="joke" checked><span>בדיחה</span></label>
-      <label><input type="radio" name="ttype" value="bug"><span>בעיה</span></label>
-      <label><input type="radio" name="ttype" value="opinion"><span>חוות דעת</span></label>
+      <legend data-en="What are you sending?">מה שולחים?</legend>
+      <label><input type="radio" name="ttype" value="joke" checked><span data-en="Joke">בדיחה</span></label>
+      <label><input type="radio" name="ttype" value="bug"><span data-en="Problem">בעיה</span></label>
+      <label><input type="radio" name="ttype" value="opinion"><span data-en="Feedback">חוות דעת</span></label>
     </fieldset>
-    <label class="field" id="twhenbox">מתי היא מופיעה?<select id="twhen"></select></label>
+    <label class="field" id="twhenbox"><span data-en="When does it appear?">מתי היא מופיעה?</span><select id="twhen"></select></label>
     <label class="field"><span id="tlabel">הבדיחה</span><textarea id="ttext" rows="4"></textarea></label>
     <input id="tweb" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
     <p id="tnote"></p>
     <p id="tmsg" class="msg" role="status"></p>
-    <button id="tsend" class="big">שליחה</button>
-    <button type="button" id="tclose" class="plain">סגירה</button>
+    <button id="tsend" class="big" data-en="Send">שליחה</button>
+    <button type="button" id="tclose" class="plain" data-en="Close">סגירה</button>
   </form>
 </dialog>
 
@@ -131,9 +146,11 @@
 <script src="vendor/qrcode.js"></script>
 <script src="mushrooms.js?v=38"></script>
 <script src="jokes.js?v=36"></script>
+<script src="en.js?v=1"></script>
+<script src="lang.js?v=1"></script>
 <script src="draw.js?v=35"></script>
-<script src="net.js?v=7"></script>
-<script src="feedback.js?v=2"></script>
-<script src="app.js?v=37"></script>
+<script src="net.js?v=8"></script>
+<script src="feedback.js?v=3"></script>
+<script src="app.js?v=38"></script>
 </body>
 </html>

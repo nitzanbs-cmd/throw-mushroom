@@ -29,7 +29,7 @@ function openRoom(code, me, on) {
       if (t.startsWith('p/')) {
         const id = t.slice(2);
         if (id === me.id && !v) return void c.publish(mine, hello(), { retain: true, qos: 1 });
-        on.person(b, id, v && { name: String(v.name || '').slice(0, 16) || 'אורח', at: +v.at || 0, g: v.g === 'f' || v.g === 'm' ? v.g : '' });
+        on.person(b, id, v && { name: String(v.name || '').slice(0, 16) || T('אורח', 'Guest'), at: +v.at || 0, g: v.g === 'f' || v.g === 'm' ? v.g : '' });
       } else if (t === 'state' && v) on.state(v);
       else if (t.startsWith('a/') && v) on.action(t.slice(2), v);
     });

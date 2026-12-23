@@ -18,7 +18,7 @@ const GRACE = 1200;                                  // ms: wait for slower netw
 const box = LOCAL ? sessionStorage : localStorage;
 const me = { id: box.getItem('fr.id') || Math.random().toString(36).slice(2, 10), name: store.get('name') || '', g: store.get('g') || '', at: Date.now() };
 box.setItem('fr.id', me.id);
-let lang = store.get('lang') || 'he';
+let lang = UI === 'en' ? 'la' : store.get('lang') || 'he';
 
 /* state, written only by the host:
  {rev, by, host, easy, game, phase: lobby|race|result|end, round, trait, wait, recent, players:[{id,name,bot}], hands:{id:[card]}, deck:[card], res:{win,late,wrong}} */
@@ -28,21 +28,25 @@ const present = () => { const m = new Map([...people[1], ...people[0]]); m.set(m
 const level = () => G && G.easy === true ? LEVELS.easy : LEVELS.expert;   // chosen for the game against the computer; rooms play as experts
 const isHost = () => G && G.host === me.id;
 const show = id => ['home', 'lobby', 'game', 'book'].forEach(s => $(s).hidden = s !== id);
-const nameOf = id => (G.players.find(p => p.id === id) || {}).name || '';
-const he = c => sp(c).he;
+const nm = p => p.bot && (BOTS.find(b => b.id === p.id) || p).name || p.name || '';   // the computer players' names, in my language
+const nameOf = id => nm(G.players.find(p => p.id === id) || {});
+const he = c => UI === 'en' ? sp(c).la : sp(c).he;
 // The host's phone remembers how far each list got, also between games, so a joke returns only after its whole list was used.
 // The choice travels with the round, so everyone sees the same joke: a place in our own list, or the id of an approved joke
 // from the players. Only the id is sent, so a joke that was not approved can never appear.
 const KIND = ['wait', 'oops', 'none', 'end', 'trait'];
 const ours = (kind, t) => kind === 'trait' ? JOKES.trait[t] : JOKES[kind];
+// An approved joke belongs to the language it is written in. Whoever plays in the other language gets one from the list instead.
+const mine = x => /[א-ת]/.test(x.text) === (UI === 'he');
+const num = v => typeof v === 'string' ? [...v].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 9973, 7) : Number.isInteger(v) && v > 0 ? v : 0;
 function joke(kind) {
-  const v = (G.j || {})[kind], list = ours(kind, G.trait), x = typeof v === 'string' && EXTRA.find(x => x.id === v);
-  return x ? x.text : list[(Number.isInteger(v) && v > 0 ? v : 0) % list.length];
+  const v = (G.j || {})[kind], list = ours(kind, G.trait), x = typeof v === 'string' && EXTRA.find(x => x.id === v && mine(x));
+  return x ? x.text : list[num(v) % list.length];
 }
 function nextJokes(trait) {
   const c = store.get('jokes2') || {}, j = {};
   for (const kind of KIND) {
-    const key = kind === 'trait' ? 't.' + trait : kind, list = ours(kind, trait), more = EXTRA.filter(x => x.kind === kind && (kind !== 'trait' || x.trait === trait));
+    const key = kind === 'trait' ? 't.' + trait : kind, list = ours(kind, trait), more = EXTRA.filter(x => mine(x) && x.kind === kind && (kind !== 'trait' || x.trait === trait));
     const n = c[key] = (Number.isInteger(c[key]) ? c[key] : Math.floor(Math.random() * list.length)) + 1, at = n % (list.length + more.length);
     j[kind] = at < list.length ? at : more[at - list.length].id;
     const news = kind === 'wait' || kind === 'trait' ? more.filter(x => !(c.seen || []).includes(x.id)) : [];
@@ -54,8 +58,9 @@ function nextJokes(trait) {
 }
 const the = w => w.includes('-') ? w.replace('-', '-ה') : 'ה' + w;   // האורניה, but ירוקת-הדפים
 const flew = x => {
+  if (UI === 'en') return `${nameOf(x.id)} threw the ${he(x.card).split(' ')[0]}!`;
   const p = G.players.find(p => p.id === x.id) || {}, verb = p.g === 'f' ? 'העיפה' : p.g === 'm' ? 'העיף' : 'העיפ/ה';
-  return `${p.name || ''} ${verb} את ${he(x.card).startsWith('פטרת ') ? he(x.card) : the(he(x.card).split(' ')[0])}!`;
+  return `${nm(p)} ${verb} את ${he(x.card).startsWith('פטרת ') ? he(x.card) : the(he(x.card).split(' ')[0])}!`;
 };
 
 function valid(s) {
@@ -79,7 +84,7 @@ function commit(patch) {
 }
 const active = () => { const here = new Set(present().map(([id]) => id)); return G.players.filter(p => p.bot || here.has(p.id)); };
 
-const BOTS = ['פרימורדיה', 'נבג', 'תפטיר'].map((name, i) => ({ id: 'bot' + i, name, g: i ? 'm' : 'f', bot: true }));
+const BOTS = [T('פרימורדיה', 'Primordia'), T('נבג', 'Spore'), T('תפטיר', 'Mycelium')].map((name, i) => ({ id: 'bot' + i, name, g: i ? 'm' : 'f', bot: true }));
 // The next card of a species the hand does not hold yet, so nobody sees the same mushroom twice
 const take = (deck, hand) => deck.splice(Math.max(0, deck.findIndex(c => !hand.some(h => h >> 1 === c >> 1))), 1)[0];
 function startGame() {                                                // the computer fills every free seat, up to MAX
@@ -87,6 +92,7 @@ function startGame() {                                                // the com
   const players = [...present().map(([id, p]) => ({ id, name: p.name, g: p.g })), ...bots].slice(0, MAX), n = players.length;
   const deck = shuffle([...Array(CARDS).keys()]), size = n <= 5 ? 7 : n === 6 ? 6 : 5, hands = {};
   for (const p of players) { hands[p.id] = []; while (hands[p.id].length < size) hands[p.id].push(take(deck, hands[p.id])); }
+  pts = 0;
   startRound({ game: ((G && G.game) || 0) + 1, round: 0, recent: [], players, hands, deck });
 }
 function startRound(base = {}) {
@@ -142,6 +148,13 @@ function resume() {                                                   // host ca
   if (G.phase === 'race') startRound({ round: G.round });
   else if (G.phase === 'result') { stopTimers(); if ((G.ready || []).length) later(startRound, PATIENCE); }
 }
+/* score, only against the computer: 10 for every mushroom thrown first and up to 10 more for speed, a mistake costs 30, experts double */
+let pts = 0;
+function count(r) {
+  const w = r.win, x2 = G.easy ? 1 : 2;
+  if (w && w.id === me.id) pts += x2 * (10 + Math.round(10 * (1 - w.ms / level().limit)));
+  if (r.wrong.some(x => x.id === me.id)) pts -= x2 * 30;
+}
 let hostGone = 0;
 setInterval(() => {
   if (!net || !G || !online) return;
@@ -168,7 +181,7 @@ function apply(s) {
   if (s.phase === 'result' || s.phase === 'end') {
     clearTimeout(revealTimer); revealTimer = 0; seen = k; goAt = 0;
     const fresh = rang !== k, mineWin = fresh && s.res.win && s.res.win.id === me.id, oops = fresh && s.res.wrong.some(w => w.id === me.id);
-    rang = k;
+    rang = k; if (fresh && solo) count(s.res);
     if (mineWin) { beep(660, .1); beep(990, .22, .11); buzz([40, 40, 120]); } else if (oops) { beep(150, .35); buzz(300); }
   }
   draw(prev);
@@ -246,49 +259,89 @@ function draw(prev) {
     const k = G.hands[p.id].length, shown = Math.min(k, 12), fan = document.createElement('div'), name = document.createElement('span'), b = document.createElement('b');
     fan.className = 'backs';
     for (let i = 0; i < shown; i++) { const c = document.createElement('i'); c.style.setProperty('--r', (i - (shown - 1) / 2) * Math.min(11, 74 / shown) + 'deg'); fan.append(c); }
-    name.textContent = p.name; b.textContent = k; name.append(' ', b); s.append(fan, name);
+    name.textContent = nm(p); b.textContent = k; name.append(' ', b); s.append(fan, name);
     if (!p.bot && !here.has(p.id)) s.classList.add('off');
-    if (G.phase === 'race') { if ((G.out || []).includes(p.id)) { const t = document.createElement('em'); t.textContent = 'קלף באוויר!'; s.append(t); s.classList.add('threw'); } return; }
+    if (G.phase === 'race') { if ((G.out || []).includes(p.id)) { const t = document.createElement('em'); t.textContent = T('קלף באוויר!', 'Card in the air!'); s.append(t); s.classList.add('threw'); } return; }
     const x = [r.win, ...r.late, ...r.wrong].find(x => x && x.id === p.id);
     if (!x) return;
     const kind = x === r.win || (r.win && r.win.id === p.id) ? 'won' : r.wrong.includes(x) ? 'oops' : 'late', card = document.createElement('div'), tag = document.createElement('em');
-    card.className = 'card'; card.innerHTML = cardHTML(x.card); tag.textContent = { won: 'ראשון!', late: 'מאוחר מדי', oops: 'טעות!' }[kind];
+    card.className = 'card'; card.innerHTML = cardHTML(x.card); tag.textContent = { won: T('ראשון!', 'First!'), late: T('מאוחר מדי', 'Too late'), oops: T('טעות!', 'Wrong!') }[kind];
     fan.replaceWith(card); s.append(tag); s.classList.add(kind);
   });
   const bottom = G.players[at], left = G.hands[bottom.id].length;
   const funny = G.phase !== 'race' && joke('trait');
   $('mine').classList.toggle('joke', !!funny);
-  $('mine').textContent = funny || `${bottom.name} · ${left === 1 ? 'קלף אחרון!' : left + ' קלפים'}`;
+  $('mine').textContent = funny || `${nm(bottom)} · ${left === 1 ? T('קלף אחרון!', 'last card!') : left + T(' קלפים', ' cards')}`;
   const say = (s, k, b, t) => { $('call').dataset.s = s; $('kick').textContent = k; $('big').textContent = b; $('sub').textContent = t; };
   $('next').hidden = true;
-  if (net && !online) return say('', '', 'מתחברים מחדש…', '');
+  if (net && !online) return say('', '', T('מתחברים מחדש…', 'Reconnecting…'), '');
   const inGame = !!G.hands[me.id], q = TRAITS[G.trait];
   if (G.phase === 'race') {
-    if (!goAt) say('', `סיבוב ${G.round}`, 'היכון…', inGame ? joke('wait') :'המשחק כבר התחיל, אפשר לצפות');
-    else if (thrown !== null) say('thrown', q, he(thrown) + ' באוויר!', 'רגע, בודקים מי היה ראשון');
-    else if (performance.now() - goAt >= level().limit) say('', q, 'נגמר הזמן!', '');
-    else say('go', '', q, inGame ? 'נוגעים בפטרייה מתאימה. אין לך? לא זורקים.' : 'המשחק כבר התחיל, אפשר לצפות');
+    if (!goAt) say('', T('סיבוב', 'Round') + ' ' + G.round, T('היכון…', 'Ready…'), inGame ? joke('wait') :T('המשחק כבר התחיל, אפשר לצפות', 'The game has started, you can watch'));
+    else if (thrown !== null) say('thrown', q, he(thrown) + T(' באוויר!', ' is flying!'), T('רגע, בודקים מי היה ראשון', 'Checking who was first'));
+    else if (performance.now() - goAt >= level().limit) say('', q, T('נגמר הזמן!', 'Time\'s up!'), '');
+    else say('go', '', q, inGame ? T('נוגעים בפטרייה מתאימה. אין לך? לא זורקים.', 'Tap a matching mushroom. None? Don\'t throw.') : T('המשחק כבר התחיל, אפשר לצפות', 'The game has started, you can watch'));
   } else {
     const { win, late, wrong } = G.res, bits = win ? [he(win.card)] : [];
-    for (const w of wrong) bits.push(`טעות של ${nameOf(w.id)}: ${he(w.card)}. ${joke('oops')}`);
-    if (late.length) bits.push(`מאוחר מדי: ${late.map(x => nameOf(x.id)).join(', ')}`);
+    for (const w of wrong) bits.push(`${T('טעות של', 'Wrong,')} ${nameOf(w.id)}: ${he(w.card)}. ${joke('oops')}`);
+    if (late.length) bits.push(`${T('מאוחר מדי', 'Too late')}: ${late.map(x => nameOf(x.id)).join(', ')}`);
     if (!win && !wrong.length) bits.push(joke('none'));
-    if (inGame && ![win, ...late, ...wrong].some(x => x && x.id === me.id) && !G.hands[me.id].some(c => fits(c, G.trait))) bits.push('הפעם לא הייתה לך פטרייה מתאימה');
-    say('', q, win ? flew(win) : wrong.length ? 'אף אחד לא נפטר מקלף' : 'נגמר הזמן!', bits.join(' · '));
+    if (inGame && ![win, ...late, ...wrong].some(x => x && x.id === me.id) && !G.hands[me.id].some(c => fits(c, G.trait))) bits.push(T('הפעם לא הייתה לך פטרייה מתאימה', 'You had no matching mushroom this time'));
+    say('', q, win ? flew(win) : wrong.length ? T('אף אחד לא נפטר מקלף', 'Nobody got rid of a card') : T('נגמר הזמן!', 'Time\'s up!'), bits.join(' · '));
     const done = (G.ready || []).includes(me.id), b = $('next');
     b.hidden = G.phase === 'result' && !inGame; b.disabled = done && G.phase === 'result';
-    b.textContent = G.phase === 'end' ? 'לתוצאות' : done ? 'מחכים לאחרים…' : 'המשיכו';
+    b.textContent = G.phase === 'end' ? T('לתוצאות', 'Results') : done ? T('מחכים לאחרים…', 'Waiting for the others…') : T('המשיכו', 'Continue');
   }
 }
 
 function finish() {
   const rank = [...G.players].sort((a, b) => G.hands[a.id].length - G.hands[b.id].length);
-  $('ewho').textContent = `ניצחון ל${/^[א-ת]/.test(rank[0].name) ? '' : '־'}${rank[0].name}!`;
-  $('etable').replaceChildren(...rank.map(p => { const li = document.createElement('li'), n = G.hands[p.id].length; [p.name, n === 0 ? 'בלי קלפים' : n === 1 ? 'נשאר קלף אחד' : `נשארו ${n} קלפים`].forEach(t => { const s = document.createElement('span'); s.textContent = t; li.append(s); }); return li; }));
-  $('again').hidden = !isHost(); $('emsg').textContent = isHost() ? '' : `${nameOf(G.host)} יכול/ה להתחיל עוד משחק.`;
+  $('ewho').textContent = T(`ניצחון ל${/^[א-ת]/.test(nm(rank[0])) ? '' : '־'}${nm(rank[0])}!`, `${nm(rank[0])} wins!`);
+  $('etable').replaceChildren(...rank.map(p => { const li = document.createElement('li'), n = G.hands[p.id].length; [nm(p), n === 0 ? T('בלי קלפים', 'no cards') : n === 1 ? T('נשאר קלף אחד', '1 card left') : T(`נשארו ${n} קלפים`, `${n} cards left`)].forEach(t => { const s = document.createElement('span'); s.textContent = t; li.append(s); }); return li; }));
+  $('again').hidden = !isHost(); $('emsg').textContent = isHost() ? '' : T(`${nameOf(G.host)} יכול/ה להתחיל עוד משחק.`, `${nameOf(G.host)} can start another game.`);
   $('ejoke').textContent = joke('end');
+  if (!$('end').open) offerScore(solo && rank[0].id === me.id);
   if (!$('end').open) { $('end').showModal(); party(); }
 }
+/* ---------- the winners' table (kept in Nitzan's Google sheet) ---------- */
+let entry = null, board = false;           // the table stays hidden until the sheet answers with one
+if (BACKEND) fetch(BACKEND + '?what=scores').then(r => r.json()).then(r => { board = Array.isArray(r.top); $('winners').hidden = !board; }).catch(() => {});
+function offerScore(won) {
+  $('score').hidden = !(won && board && pts > 0); if ($('score').hidden) return;
+  entry = { type: 'score', score: pts, level: G.easy ? 'easy' : 'expert', nonce: Math.random().toString(36).slice(2) + Date.now().toString(36) };
+  $('pts').textContent = T(`${pts} נקודות! איזה שם לכתוב בטבלה? כולם יראו אותו.`, `${pts} points! Which name goes in the table? Everyone will see it.`);
+  $('sname').value = $('me').value.trim(); $('sform').hidden = false; $('smsg').textContent = '';
+}
+function drawBoard(top, mineId) {
+  $('blist').replaceChildren(...(Array.isArray(top) ? top : []).slice(0, 10).map(x => {
+    const li = document.createElement('li'), n = document.createElement('b'), l = document.createElement('small'), p = document.createElement('span');
+    n.textContent = String(x.name).slice(0, 16); l.textContent = x.level === 'easy' ? T('מתחילים', 'Beginners') : T('מומחים', 'Experts'); p.textContent = +x.score || 0;
+    if (mineId && x.id === mineId) li.className = 'me';
+    li.append(n, l, p); return li;
+  }));
+}
+$('sform').onsubmit = async e => {
+  e.preventDefault(); if (!entry) return;
+  const name = $('sname').value.trim(), b = $('sform').querySelector('button');
+  if (!name) { $('smsg').textContent = T('צריך לכתוב שם.', 'Write a name.'); $('sname').focus(); return; }
+  b.disabled = true; $('smsg').textContent = T('שולחים…', 'Sending…');
+  try {
+    const r = await (await fetch(BACKEND, { method: 'POST', body: JSON.stringify({ ...entry, name }), signal: AbortSignal.timeout(20000) })).json();
+    if (!r.ok) throw r;
+    $('sform').hidden = true; $('smsg').textContent = r.rank ? T(`מקום ${r.rank} בטבלה!`, `Number ${r.rank} in the table!`) : T('נשמר!', 'Saved!');
+    drawBoard(r.top, entry.nonce); $('bmsg').textContent = $('smsg').textContent; $('board').showModal(); entry = null;
+  } catch { $('smsg').textContent = T('זה לא נשלח. אפשר לנסות שוב.', 'Not sent. Try again.'); }
+  b.disabled = false;
+};
+$('winners').onclick = async () => {
+  $('blist').replaceChildren(); $('bmsg').textContent = T('רגע…', 'One moment…'); $('board').showModal();
+  try {
+    const top = (await (await fetch(BACKEND + '?what=scores', { signal: AbortSignal.timeout(20000) })).json()).top;
+    drawBoard(top); $('bmsg').textContent = top.length ? '' : T('עוד אף אחד לא ניצח. יש פה הזדמנות.', 'Nobody has won yet. This is your chance.');
+  } catch { $('bmsg').textContent = T('הטבלה לא נטענה. אפשר לנסות שוב.', 'The table did not load. Try again.'); }
+};
+$('boardx').onclick = () => $('board').close();
+
 /* mushrooms fly all over the screen for as long as the end window is open */
 function party() {
   const box = $('party'), W = innerWidth, H = innerHeight, size = Math.min(110, Math.max(58, W * .16)), many = W < 700 ? 34 : 54;
@@ -324,11 +377,11 @@ function beep(f, len, at = 0) {
   } catch {}
 }
 const buzz = x => { try { navigator.vibrate && navigator.vibrate(x); } catch {} };
-const drawMute = () => { $('mute').textContent = mute ? 'שקט' : 'צליל'; $('mute').setAttribute('aria-pressed', mute); };
+const drawMute = () => { $('mute').textContent = mute ? T('שקט', 'Muted') : T('צליל', 'Sound'); $('mute').setAttribute('aria-pressed', mute); };
 $('mute').onclick = () => { mute = !mute; store.set('mute', mute); drawMute(); };
 
 /* ---------- room ---------- */
-const link = () => location.origin + location.pathname + '#' + code;
+const link = () => location.origin + location.pathname + (UI === 'en' ? '?en' : '') + '#' + code;
 function enterRoom(c, host) {
   code = c; solo = false; G = null; seen = ''; handKey = ''; online = false; people.forEach(m => m.clear());
   me.at = Date.now(); history.replaceState(null, '', '#' + c);
@@ -350,7 +403,7 @@ function enterRoom(c, host) {
   const q = qrcode(0, 'M'); q.addData(link()); q.make();
   $('qr').innerHTML = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
   $('roomcode').textContent = c; $('localnote').hidden = !LOCAL;
-  $('wa').href = 'https://wa.me/?text=' + encodeURIComponent(`בואו לזרוק פטריות! ${link()}`);
+  $('wa').href = 'https://wa.me/?text=' + encodeURIComponent(`${T('בואו לזרוק פטריות!', 'Come throw some mushrooms!')} ${link()}`);
   show('lobby'); drawLobby();
 }
 function drawLobby() {
@@ -358,12 +411,12 @@ function drawLobby() {
   if (G && G.phase === 'lobby' && $('lobby').hidden) show('lobby');
   const l = present();
   const free = Math.max(0, MAX - l.length), row = (t, bot) => { const li = document.createElement('li'); li.textContent = t; if (bot) li.className = 'bot'; return li; };
-  $('who').replaceChildren(...l.map(([id, p]) => row(p.name + (id === me.id ? ' (אני)' : ''))), ...(G && online ? BOTS.slice(0, free).map(b => row(b.name + ' (מחשב)', true)) : []));
+  $('who').replaceChildren(...l.map(([id, p]) => row(p.name + (id === me.id ? T(' (אני)', ' (me)') : ''))), ...(G && online ? BOTS.slice(0, free).map(b => row(b.name + T(' (מחשב)', ' (computer)'), true)) : []));
   $('start').hidden = !isHost(); $('start').disabled = !online;
-  $('lobbymsg').textContent = !online ? 'מתחברים…' : !G ? 'מחפשים את החדר. אם זה נמשך, כדאי לבדוק את הקוד.' : isHost() ? (l.length > MAX ? `משחקים עד ${MAX}. האחרונים שנכנסו יחכו.` : free ? 'מתחילים אחרי שכל החברים נכנסו. במקומות הפנויים ישחק המחשב.' : '') : 'מי שפתח את החדר מתחיל את המשחק.';
+  $('lobbymsg').textContent = !online ? T('מתחברים…', 'Connecting…') : !G ? T('מחפשים את החדר. אם זה נמשך, כדאי לבדוק את הקוד.', 'Looking for the room. If this takes long, check the code.') : isHost() ? (l.length > MAX ? T(`משחקים עד ${MAX}. האחרונים שנכנסו יחכו.`, `Up to ${MAX} players. The last to join will wait.`) : free ? T('מתחילים אחרי שכל החברים נכנסו. במקומות הפנויים ישחק המחשב.', 'Start when all your friends are in. The computer takes the empty seats.') : '') : T('מי שפתח את החדר מתחיל את המשחק.', 'Whoever opened the room starts the game.');
 }
 $('start').onclick = () => { if (isHost()) startGame(); };
-$('copy').onclick = async () => { try { await navigator.clipboard.writeText(link()); $('copy').textContent = 'הועתק'; } catch { $('copy').textContent = link(); } setTimeout(() => $('copy').textContent = 'העתקת הקישור', 2500); };
+$('copy').onclick = async () => { try { await navigator.clipboard.writeText(link()); $('copy').textContent = T('הועתק', 'Copied'); } catch { $('copy').textContent = link(); } setTimeout(() => $('copy').textContent = T('העתקת הקישור', 'Copy the link'), 2500); };
 document.querySelectorAll('[data-exit]').forEach(b => b.onclick = () => {
   if (net) net.close();
   stopTimers(); clearTimeout(revealTimer); revealTimer = 0; net = null; G = null; solo = false; seen = ''; handKey = '';
@@ -375,20 +428,21 @@ document.querySelectorAll('[data-exit]').forEach(b => b.onclick = () => {
 /* ---------- home ---------- */
 const needName = () => {
   me.name = $('me').value.trim();
-  if (!me.name) { $('homemsg').textContent = 'צריך לכתוב שם, כדי שידעו מי זרק.'; $('me').focus(); return true; }
+  if (!me.name) { $('homemsg').textContent = T('צריך לכתוב שם, כדי שידעו מי זרק.', 'Write your name, so everyone knows who threw.'); $('me').focus(); return true; }
   $('homemsg').textContent = ''; store.set('name', me.name);
 };
 $('go').onclick = () => { if (!needName()) enterRoom(String(1000 + Math.floor(Math.random() * 9000)), true); };
-$('join').onsubmit = e => { e.preventDefault(); const c = $('code').value.trim(); if (!/^\d{4}$/.test(c)) $('homemsg').textContent = 'הקוד הוא 4 ספרות.'; else if (!needName()) enterRoom(c, false); };
+$('join').onsubmit = e => { e.preventDefault(); const c = $('code').value.trim(); if (!/^\d{4}$/.test(c)) $('homemsg').textContent = T('הקוד הוא 4 ספרות.', 'The code has 4 digits.'); else if (!needName()) enterRoom(c, false); };
 $('solo').onclick = () => $('pick').showModal();
 $('pickx').onclick = () => $('pick').close();
 document.querySelectorAll('[data-level]').forEach(b => b.onclick = () => { $('pick').close(); playSolo(b.dataset.level === 'easy'); });
-const playSolo = easy => { me.name = $('me').value.trim() || 'אני'; people.forEach(m => m.clear()); solo = true; seen = ''; handKey = ''; G = { rev: 0, host: me.id, easy, game: 0 }; startGame(); };
+const playSolo = easy => { me.name = $('me').value.trim() || T('אני', 'Me'); people.forEach(m => m.clear()); solo = true; seen = ''; handKey = ''; G = { rev: 0, host: me.id, easy, game: 0 }; startGame(); };
 document.querySelectorAll('[name=g]').forEach(r => { r.checked = r.value === me.g; r.onchange = () => store.set('g', me.g = r.value); });
 document.querySelectorAll('[name=lang]').forEach(r => { r.checked = r.value === lang; r.onchange = () => { lang = r.value; store.set('lang', lang); drawFan(); }; });
 const drawFan = () => $('fan').innerHTML = [14, 2, 40, 38].map(c => `<div class="card">${cardHTML(c)}</div>`).join('');
 $('album').onclick = () => {
-  $('pages').innerHTML = MUSHROOMS.map(m => `<article class="pg"><div class="pc">${picture(m)}</div><div><b>${m.he}</b><i>${m.la}</i><ul>${m.t.map(t => `<li>${TRAITS[t]}</li>`).join('')}</ul></div></article>`).join('');
+  $('bookt').textContent = MUSHROOMS.length + T(' הפטריות', ' mushrooms');
+  $('pages').innerHTML = MUSHROOMS.map(m => `<article class="pg"><div class="pc">${picture(m)}</div><div>${UI === 'en' ? '' : `<b>${m.he}</b>`}<i>${m.la}</i><ul>${m.t.map(t => `<li>${TRAITS[t]}</li>`).join('')}</ul></div></article>`).join('');
   show('book'); scrollTo(0, 0);
 };
 $('bookx').onclick = () => show('home');
@@ -398,7 +452,7 @@ const hash = () => (/^#(\d{4})$/.exec(location.hash) || [])[1];
 if (hash()) {
   $('code').value = hash();
   if (me.name && sessionStorage.getItem('fr.room') === hash()) enterRoom(hash(), false);   // a refresh returns to the game
-  else $('homemsg').textContent = `הוזמנת לחדר ${hash()}. כותבים שם ולוחצים כניסה.`;
+  else $('homemsg').textContent = T(`הוזמנת לחדר ${hash()}. כותבים שם ולוחצים כניסה.`, `You're invited to room ${hash()}. Write your name and press Join.`);
 }
 addEventListener('hashchange', () => { if (!net && hash()) $('code').value = hash(); });
 }
