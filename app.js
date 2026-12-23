@@ -9,20 +9,22 @@ const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.f
 const sp = c => MUSHROOMS[c >> 1], CARDS = MUSHROOMS.length * 2;   // two cards (two pictures) for every species
 const fits = (c, t) => sp(c).t.includes(t);
 const T_IDS = Object.keys(TRAITS), MAX = 4;
-const LIMIT = 10000;                                 // the clock: ms to throw after the trait appears
-const GRACE = 1200, TIMEOUT = LIMIT + 1000, PAUSE = 6000;   // ms: wait for slower networks, longest round, break between rounds
+// ms: the clock after the trait appears, the break between rounds, and how fast the computer players throw
+const LEVELS = { expert: { limit: 10000, pause: 6000, bot: [3000, 6500] }, easy: { limit: 20000, pause: 9000, bot: [8000, 11000] } };
+const GRACE = 1200;                                  // ms: wait for slower networks
 
 // On this computer every tab is a separate player, so a room can be tried with several tabs
 const box = LOCAL ? sessionStorage : localStorage;
 const me = { id: box.getItem('fr.id') || Math.random().toString(36).slice(2, 10), name: store.get('name') || '', g: store.get('g') || '', at: Date.now() };
 box.setItem('fr.id', me.id);
-let lang = store.get('lang') || 'he';
+let lang = store.get('lang') || 'he', easy = store.get('easy') === true;
 
 /* state, written only by the host:
- {rev, by, host, game, phase: lobby|race|result|end, round, trait, wait, recent, players:[{id,name,bot}], hands:{id:[card]}, deck:[card], res:{win,late,wrong}} */
+ {rev, by, host, easy, game, phase: lobby|race|result|end, round, trait, wait, recent, players:[{id,name,bot}], hands:{id:[card]}, deck:[card], res:{win,late,wrong}} */
 let G = null, net = null, code = '', online = false, solo = false;
 const people = [new Map(), new Map()];
 const present = () => { const m = new Map([...people[1], ...people[0]]); m.set(me.id, me); return [...m].sort((a, b) => a[1].at - b[1].at || (a[0] < b[0] ? -1 : 1)); };
+const level = () => G && G.easy === true ? LEVELS.easy : LEVELS.expert;   // chosen for the game against the computer; rooms play as experts
 const isHost = () => G && G.host === me.id;
 const show = id => ['home', 'lobby', 'game', 'book'].forEach(s => $(s).hidden = s !== id);
 const nameOf = id => (G.players.find(p => p.id === id) || {}).name || '';
@@ -95,16 +97,16 @@ function startRound(base = {}) {
   if (race.length && Math.random() < .75) pool = race;
   const trait = pool[Math.floor(Math.random() * pool.length)], wait = 2800 + Math.floor(Math.random() * 2200);   // time for a joke
   commit({ phase: 'race', round: G.round + 1, trait, wait, recent: [...G.recent, trait].slice(-5), res: null, out: [], ...nextJokes(trait) });
-  later(resolve, wait + TIMEOUT);
+  later(resolve, wait + level().limit + 1000);
   const k = G.game + '.' + G.round;
   for (const p of G.players.filter(p => p.bot)) {
     const good = G.hands[p.id].filter(c => fits(c, trait)), bad = G.hands[p.id].filter(c => !fits(c, trait)), oops = Math.random() < (good.length ? .15 : .07);
-    const pickFrom = oops && bad.length ? bad : good, ms = 3000 + Math.random() * 6500;
+    const pickFrom = oops && bad.length ? bad : good, [from, spread] = level().bot, ms = from + Math.random() * spread;
     if (pickFrom.length) later(() => onAction(p.id, { k, card: pickFrom[Math.floor(Math.random() * pickFrom.length)], ms }), wait + ms);
   }
 }
 function onAction(id, a) {
-  if (!isHost() || G.phase !== 'race' || a.k !== G.game + '.' + G.round || throws[id] || !(a.ms >= 0 && a.ms <= LIMIT) || !(G.hands[id] || []).includes(a.card)) return;
+  if (!isHost() || G.phase !== 'race' || a.k !== G.game + '.' + G.round || throws[id] || !(a.ms >= 0 && a.ms <= level().limit) || !(G.hands[id] || []).includes(a.card)) return;
   const first = !Object.values(throws).some(x => x.ok);
   throws[id] = { card: a.card, ms: a.ms, ok: fits(a.card, G.trait) };
   commit({ out: Object.keys(throws) });                               // everyone sees who threw; what they threw is shown when the round closes
@@ -121,11 +123,11 @@ function resolve() {
   for (const w of wrong) if (deck.length) { w.drew = deck.shift(); hands[w.id] = [...hands[w.id], w.drew]; }
   const over = win && !hands[win.id].length;
   commit({ phase: over ? 'end' : 'result', hands, deck, res: { win, late, wrong } });
-  if (!over) later(startRound, PAUSE);
+  if (!over) later(startRound, level().pause);
 }
 function resume() {                                                   // host came back, or someone took over
   if (G.phase === 'race') startRound({ round: G.round });
-  else if (G.phase === 'result') { stopTimers(); later(startRound, PAUSE); }
+  else if (G.phase === 'result') { stopTimers(); later(startRound, level().pause); }
 }
 let hostGone = 0;
 setInterval(() => {
@@ -161,7 +163,7 @@ function apply(s) {
 function toss(c) {
   if (!G || G.phase !== 'race' || !goAt || thrown !== null) return;
   const ms = Math.round(performance.now() - goAt);
-  if (ms < 150 || ms > LIMIT) return;                                              // a finger that was already on its way
+  if (ms < 150 || ms > level().limit) return;                                              // a finger that was already on its way
   thrown = c; draw();
   const a = { k: G.game + '.' + G.round, card: c, ms };
   if (isHost()) onAction(me.id, a); else net.act(a);
@@ -170,7 +172,7 @@ function toss(c) {
 /* the clock runs on every phone from the moment the trait appeared there */
 let lastSec = -1;
 setInterval(() => {
-  const on = !!G && G.phase === 'race' && goAt > 0, c = $('clock');
+  const on = !!G && G.phase === 'race' && goAt > 0, c = $('clock'), LIMIT = level().limit;
   c.hidden = !on;
   if (!on) { lastSec = -1; c.classList.remove('hot'); return; }
   const left = Math.max(0, LIMIT - (performance.now() - goAt)), sec = Math.ceil(left / 1000);
@@ -243,7 +245,7 @@ function draw(prev) {
   if (G.phase === 'race') {
     if (!goAt) say('', `סיבוב ${G.round}`, 'היכון…', inGame ? joke('wait') :'המשחק כבר התחיל, אפשר לצפות');
     else if (thrown !== null) say('thrown', q, he(thrown) + ' באוויר!', 'רגע, בודקים מי היה ראשון');
-    else if (performance.now() - goAt >= LIMIT) say('', q, 'נגמר הזמן!', '');
+    else if (performance.now() - goAt >= level().limit) say('', q, 'נגמר הזמן!', '');
     else say('go', '', q, inGame ? 'נוגעים בפטרייה מתאימה' : 'המשחק כבר התחיל, אפשר לצפות');
   } else {
     const { win, late, wrong } = G.res, bits = win ? [he(win.card)] : [];
@@ -353,9 +355,10 @@ const needName = () => {
 };
 $('go').onclick = () => { if (!needName()) enterRoom(String(1000 + Math.floor(Math.random() * 9000)), true); };
 $('join').onsubmit = e => { e.preventDefault(); const c = $('code').value.trim(); if (!/^\d{4}$/.test(c)) $('homemsg').textContent = 'הקוד הוא 4 ספרות.'; else if (!needName()) enterRoom(c, false); };
-$('solo').onclick = () => { me.name = $('me').value.trim() || 'אני'; people.forEach(m => m.clear()); solo = true; seen = ''; handKey = ''; G = { rev: 0, host: me.id, game: 0 }; startGame(); };
+$('solo').onclick = () => { me.name = $('me').value.trim() || 'אני'; people.forEach(m => m.clear()); solo = true; seen = ''; handKey = ''; G = { rev: 0, host: me.id, easy, game: 0 }; startGame(); };
 document.querySelectorAll('[name=g]').forEach(r => { r.checked = r.value === me.g; r.onchange = () => store.set('g', me.g = r.value); });
 document.querySelectorAll('[name=lang]').forEach(r => { r.checked = r.value === lang; r.onchange = () => { lang = r.value; store.set('lang', lang); drawFan(); }; });
+document.querySelectorAll('[name=level]').forEach(r => { r.checked = (r.value === 'easy') === easy; r.onchange = () => store.set('easy', easy = r.value === 'easy'); });
 const drawFan = () => $('fan').innerHTML = [14, 2, 40, 38].map(c => `<div class="card">${cardHTML(c)}</div>`).join('');
 $('album').onclick = () => {
   $('pages').innerHTML = MUSHROOMS.map(m => `<article class="pg"><div class="pc">${picture(m)}</div><div><b>${m.he}</b><i>${m.la}</i><ul>${m.t.map(t => `<li>${TRAITS[t]}</li>`).join('')}</ul></div></article>`).join('');
