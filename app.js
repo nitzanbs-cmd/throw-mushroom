@@ -454,7 +454,7 @@ const drawFan = () => $('fan').innerHTML = [14, 2, 40, 38].map(c => `<div class=
 // The album lists every species part by part, in short words: [part, { trait: [Hebrew, English] }]
 const PARTS = [
   [['כובע', 'Cap'], {
-    white: ['לבן', 'white'], redcap: ['אדום או אדמדם', 'red or reddish'], orangecap: ['כתום או כתמתם', 'orange or orangish'], browncap: ['חום', 'brown'], greycap: ['אפור', 'grey'],
+    white: ['לבן', 'white'], redcap: ['אדום או אדמדם', 'red or reddish'], orangecap: ['כתום או כתמתם', 'orange or orangish'], browncap: ['חום', 'brown'], greycap: ['אפור', 'grey'], purple: ['סגול', 'purple'],
     funnel: ['משפכני', 'funnel-shaped'], bell: ['פעמוני או חרוטי', 'bell-shaped or conical'], umbo: ['פיטם במרכז', 'bump in the middle'], scales: ['קשקשים גדולים', 'big scales'],
     slime: ['רירי ודביק', 'slimy, sticky'], crack: ['נסדק ביובש', 'cracks when dry'], fringe: ['שוליים מצויצים', 'fringed edge'] }],
   [['מתחת לכובע', 'Under the cap'], {
@@ -466,10 +466,11 @@ const PARTS = [
     mesh: ['מרושתת', 'net pattern'], rough: ['קשקשית', 'scaly'], freckles: ['נמשים', 'freckles'], side: ['לא במרכז', 'off-centre'] }],
   [['צורה וצבע', 'Shape and colour'], { net: ['שקעים כמו רשת', 'net-like pits'], ball: ['כדור או פקעת', 'ball or tuber'], cup: ['גביע', 'cup'], ear: ['אוזן', 'ear'], fan: ['מניפה', 'fan'], purple: ['יש בה סגול', 'something purple'] }],
   [['מה קורה לה', 'What it does'], { blue: ['מכחילה במגע או בחתך', 'bruises blue'], green: ['מוריקה', 'turns green'], yellow: ['מצהיבה במגע או בחתך', 'bruises yellow'], milk: ['מפרישה טיפות', 'oozes drops'], powder: ['משחררת ענן נבגים', 'puffs out spores'] }],
-  [['אורח חיים', 'Way of life'], { myco: ['מיקוריטית', 'mycorrhizal'], sapro: ['ספרוטרופית', 'saprotrophic'], para: ['טפילית', 'parasitic'], wood: ['על עץ או צמוד אליו', 'on or beside wood'], sand: ['גם בחולות', 'also in sand'] }],
+  [['אורח חיים', 'Way of life'], { myco: ['מיקוריטית', 'mycorrhizal'], sapro: ['ספרוטרופית', 'saprotrophic'], para: ['טפילית', 'parasitic'] }],
+  [['בית גידול', 'Habitat'], { conifer: ['ליד עצי מחט', 'near conifers'], leaf: ['ליד עצי עלים', 'near broadleaf trees'], open: ['שטחים פתוחים', 'open places'], wood: ['על עץ או צמוד אליו', 'on or beside wood'], sand: ['גם בחולות', 'also in sand'], burnt: ['גם אחרי שריפה', 'also after a fire'] }],
 ];
 const partList = m => PARTS.map(([part, words]) => {
-  const has = Object.keys(words).filter(t => m.t.includes(t)).map(t => t === 'decur' && m.t.includes('teeth') ? T('שיניים גולשות לרגל', 'teeth running down the stem') : t === 'decur' && m.t.includes('pores') ? T('נקבים גולשים לרגל', 'pores running down the stem') : T(...words[t]));
+  const has = Object.keys(words).filter(t => m.t.includes(t) && (t !== 'purple' || m.t.includes('cup') === (part[1] !== 'Cap'))).map(t => t === 'decur' && m.t.includes('teeth') ? T('שיניים גולשות לרגל', 'teeth running down the stem') : t === 'decur' && m.t.includes('pores') ? T('נקבים גולשים לרגל', 'pores running down the stem') : T(...words[t]));
   return has.length ? `<dt>${T(...part)}</dt><dd>${has.join(' · ')}</dd>` : '';
 }).join('');
 $('album').onclick = () => {
