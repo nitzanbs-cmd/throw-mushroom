@@ -489,7 +489,7 @@ const PARTS = [
   [['צורה וצבע', 'Shape and colour'], { net: ['שקעים כמו רשת', 'net-like pits'], ball: ['כדור או פקעת', 'ball or tuber'], cup: ['גביע', 'cup'], ear: ['אוזן', 'ear'], fan: ['מניפה', 'fan'], purple: ['יש בה סגול', 'something purple'] }],
   [['מה קורה לה', 'What it does'], { blue: ['מכחילה במגע או בחתך', 'bruises blue'], green: ['מוריקה', 'turns green'], yellow: ['מצהיבה במגע או בחתך', 'bruises yellow'], milk: ['מפרישה טיפות', 'oozes drops'], powder: ['משחררת ענן נבגים', 'puffs out spores'] }],
   [['אורח חיים', 'Way of life'], { myco: ['מיקוריטית', 'mycorrhizal'], sapro: ['ספרוטרופית', 'saprotrophic'], para: ['טפילית', 'parasitic'] }],
-  [['בית גידול', 'Habitat'], { conifer: ['ליד עצי מחט', 'near conifers'], leaf: ['ליד עצי עלים', 'near broadleaf trees'], open: ['שטחים פתוחים', 'open places'], wood: ['על עץ או צמוד אליו', 'on or beside wood'], sand: ['גם בחולות', 'also in sand'], burnt: ['גם אחרי שריפה', 'also after a fire'] }],
+  [['בית גידול', 'Habitat'], { conifer: ['ליד עצי מחט', 'near conifers'], leaf: ['ליד עצים רחבי עלים', 'near broadleaf trees'], open: ['שטחים פתוחים', 'open places'], wood: ['על עץ או צמוד אליו', 'on or beside wood'], sand: ['גם בחולות', 'also in sand'], burnt: ['גם אחרי שריפה', 'also after a fire'] }],
 ];
 const partList = m => PARTS.map(([part, words]) => {
   const has = Object.keys(words).filter(t => m.t.includes(t) && (t !== 'purple' || m.t.includes('cup') === (part[1] !== 'Cap'))).map(t => t === 'decur' && m.t.includes('teeth') ? T('שיניים גולשות לרגל', 'teeth running down the stem') : t === 'decur' && m.t.includes('pores') ? T('נקבים גולשים לרגל', 'pores running down the stem') : t === 'adnate' && m.t.includes('pores') ? T('צינורות מחוברים לרגל', 'tubes attached to the stem') : T(...words[t]));
