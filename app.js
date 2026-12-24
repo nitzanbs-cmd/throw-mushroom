@@ -101,7 +101,7 @@ function commit(patch) {
 }
 const active = () => { const here = new Set(present().map(([id]) => id)); return G.players.filter(p => p.bot || here.has(p.id)); };
 
-const BOTS = [T('פרימורדיה', 'Primordia'), T('נבג', 'Spore'), T('תפטיר', 'Mycelium')].map((name, i) => ({ id: 'bot' + i, name, g: i ? 'm' : 'f', bot: true }));
+const BOTS = [T('פטר', 'Fun Gus'), T('שימרית', 'Yeasty'), T('ד"ר זערור', 'Dr. Teeny')].map((name, i) => ({ id: 'bot' + i, name, g: i === 1 ? 'f' : 'm', bot: true }));
 // The next card of a species the hand does not hold yet, so nobody sees the same mushroom twice
 const take = (deck, hand) => deck.splice(Math.max(0, deck.findIndex(c => !hand.some(h => h >> 1 === c >> 1))), 1)[0];
 function startGame() {                                                // the computer fills every free seat, up to MAX
