@@ -227,7 +227,7 @@ setInterval(() => {
   const on = !!G && G.phase === 'race' && goAt > 0, c = $('clock'), LIMIT = level().limit;
   c.hidden = !on;
   const n = count321();
-  if (n !== lastCount) { lastCount = n; if (n) { draw(); beep(440, .08); $('big').animate([{ scale: 2.2 }, { scale: 1.5 }], 220); } }
+  if (n !== lastCount) { lastCount = n; if (n) { draw(); beep(440, .08); $('big').animate([{ scale: 1.9 }, { scale: 1.25 }], 220); } }
   if (!on) { lastSec = -1; c.classList.remove('hot'); return; }
   const left = Math.max(0, LIMIT - (performance.now() - goAt)), sec = Math.ceil(left / 1000);
   c.style.setProperty('--p', left / LIMIT);
