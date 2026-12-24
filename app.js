@@ -451,9 +451,30 @@ const playSolo = easy => { me.name = $('me').value.trim() || T('אני', 'Me'); 
 document.querySelectorAll('[name=g]').forEach(r => { r.checked = r.value === me.g; r.onchange = () => store.set('g', me.g = r.value); });
 document.querySelectorAll('[name=lang]').forEach(r => { r.checked = r.value === lang; r.onchange = () => { lang = r.value; store.set('lang', lang); drawFan(); }; });
 const drawFan = () => $('fan').innerHTML = [14, 2, 40, 38].map(c => `<div class="card">${cardHTML(c)}</div>`).join('');
+// The album lists every species part by part, in short words: [part, { trait: [Hebrew, English] }]
+const PARTS = [
+  [['כובע', 'Cap'], {
+    white: ['לבן', 'white'], redcap: ['אדום או אדמדם', 'red or reddish'], orangecap: ['כתום או כתמתם', 'orange or orangish'], browncap: ['חום', 'brown'], greycap: ['אפור', 'grey'],
+    funnel: ['משפכני', 'funnel-shaped'], bell: ['פעמוני או חרוטי', 'bell-shaped or conical'], umbo: ['פיטם במרכז', 'bump in the middle'], scales: ['קשקשים גדולים', 'big scales'],
+    slime: ['רירי ודביק', 'slimy, sticky'], crack: ['נסדק ביובש', 'cracks when dry'], fringe: ['שוליים מצויצים', 'fringed edge'] }],
+  [['מתחת לכובע', 'Under the cap'], {
+    pores: ['צינורות ונקבים', 'pores'], redpores: ['נקבים אדומים', 'red pores'], yellowpores: ['נקבים צהובים', 'yellow pores'], teeth: ['שיניים', 'teeth'],
+    whitegills: ['דפים לבנים, גם בבגרות', 'gills stay white'], pinkgills: ['דפים שהופכים לוורודים', 'gills turn pink'], blackgills: ['דפים שמשחירים', 'gills turn black'], orangegills: ['דפים כתומים', 'orange gills'],
+    free: ['דפים חופשיים', 'free gills'], notch: ['דפים עם מפרץ', 'notched gills'], adnate: ['דפים מחוברים לרגל', 'gills attached to the stem'], decur: ['דפים גולשים לרגל', 'gills running down the stem'] }],
+  [['רגל', 'Stem'], {
+    redstem: ['עם אדום', 'with red'], yellowstem: ['צהובה', 'yellow'], ring: ['טבעת', 'ring'], volva: ['נרתיק בבסיס', 'volva'], bulb: ['בסיס בולבוסי', 'bulbous base'], fat: ['עבה ותפוחה', 'thick, swollen'],
+    mesh: ['מרושתת', 'net pattern'], rough: ['קשקשית', 'scaly'], freckles: ['נמשים', 'freckles'], side: ['לא במרכז', 'off-centre'] }],
+  [['צורה וצבע', 'Shape and colour'], { net: ['שקעים כמו רשת', 'net-like pits'], ball: ['כדור או פקעת', 'ball or tuber'], cup: ['גביע', 'cup'], ear: ['אוזן', 'ear'], fan: ['מניפה', 'fan'], purple: ['יש בה סגול', 'something purple'] }],
+  [['מה קורה לה', 'What it does'], { blue: ['מכחילה במגע או בחתך', 'bruises blue'], green: ['מוריקה', 'turns green'], yellow: ['מצהיבה במגע או בחתך', 'bruises yellow'], milk: ['מפרישה טיפות', 'oozes drops'], powder: ['משחררת ענן נבגים', 'puffs out spores'] }],
+  [['אורח חיים', 'Way of life'], { myco: ['מיקוריטית', 'mycorrhizal'], sapro: ['ספרוטרופית', 'saprotrophic'], para: ['טפילית', 'parasitic'], wood: ['על עץ או צמוד אליו', 'on or beside wood'], sand: ['גם בחולות', 'also in sand'] }],
+];
+const partList = m => PARTS.map(([part, words]) => {
+  const has = Object.keys(words).filter(t => m.t.includes(t)).map(t => t === 'decur' && m.t.includes('teeth') ? T('שיניים גולשות לרגל', 'teeth running down the stem') : t === 'decur' && m.t.includes('pores') ? T('נקבים גולשים לרגל', 'pores running down the stem') : T(...words[t]));
+  return has.length ? `<dt>${T(...part)}</dt><dd>${has.join(' · ')}</dd>` : '';
+}).join('');
 $('album').onclick = () => {
   $('bookt').textContent = MUSHROOMS.length + T(' הפטריות', ' mushrooms');
-  $('pages').innerHTML = MUSHROOMS.map(m => `<article class="pg"><div class="pc">${picture(m)}</div><div>${UI === 'en' ? '' : `<b>${m.he}</b>`}<i>${m.la}</i><ul>${m.t.map(t => `<li>${TRAITS[t]}</li>`).join('')}</ul></div></article>`).join('');
+  $('pages').innerHTML = MUSHROOMS.map(m => `<article class="pg"><div class="pc">${picture(m)}</div><div>${UI === 'en' ? '' : `<b>${m.he}</b>`}<i>${m.la}</i><dl>${partList(m)}</dl></div></article>`).join('');
   show('book'); scrollTo(0, 0);
 };
 $('bookx').onclick = () => show('home');

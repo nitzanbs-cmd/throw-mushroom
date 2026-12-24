@@ -172,3 +172,5 @@ body, #forest { background:#fdf7e6 !important; }
 [dir=ltr] #table > * { direction:ltr; } [dir=ltr] .rules ul { padding:0 0 0 20px; } [dir=ltr] .pg i { text-align:left; font-weight:700; } [dir=ltr] .pg ul { padding:0 0 0 16px; }
 
 .player iframe { display:block; width:100%; aspect-ratio:16/9; border:0; border-radius:10px; } #end [data-song] { width:100%; margin-top:12px; } .songbox .by { margin-top:8px; }
+
+.pg dl { margin:6px 0 0; font-size:16px; line-height:1.5; } .pg dt, .pg dd { display:inline; margin:0; } .pg dt { font-weight:700; } .pg dt::after { content:": "; } .pg dd::after { content:"\A"; white-space:pre; }
