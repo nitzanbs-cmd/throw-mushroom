@@ -9,6 +9,12 @@ const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.f
 const sp = c => MUSHROOMS[c >> 1], CARDS = MUSHROOMS.length * 2;   // two cards (two pictures) for every species
 const fits = (c, t) => sp(c).t.includes(t);
 const T_IDS = Object.keys(TRAITS), MAX = 4;
+// words that need explaining: shown under the trait in the game and in the album
+const WHAT = {
+  myco: T('חיה בשותפות עם שורשי צמחים, נותנת מים ומינרלים ומקבלת סוכרים.', 'Partners with plant roots: gives water and minerals, gets sugars.'),
+  sapro: T('מפרקת חומר אורגני מת, כמו עץ ועלים.', 'Breaks down dead organic matter, like wood and leaves.'),
+  para: T('ניזונה מיצור חי ופוגעת בו.', 'Feeds on a living host and harms it.'),
+};
 // ms: the clock after the trait appears, and how fast the computer players throw
 const LEVELS = { expert: { limit: 10000, bot: [3000, 6500] }, easy: { limit: 20000, bot: [8000, 11000] } };
 const PATIENCE = 10000;                              // ms: after someone pressed "continue", how long the others may still read
@@ -291,7 +297,7 @@ function draw(prev) {
     if (!goAt) say('', T('סיבוב', 'Round') + ' ' + G.round, T('היכון…', 'Ready…'), inGame ? joke('wait') :T('המשחק כבר התחיל, אפשר לצפות', 'The game has started, you can watch'));
     else if (thrown !== null) say('thrown', q, he(thrown) + T(' באוויר!', ' is flying!'), T('רגע, בודקים מי היה ראשון', 'Checking who was first'));
     else if (performance.now() - goAt >= level().limit) say('', q, T('נגמר הזמן!', 'Time\'s up!'), '');
-    else say('go', '', q, inGame ? T('נוגעים בפטרייה מתאימה. אין לך? לא זורקים.', 'Tap a matching mushroom. None? Don\'t throw.') : T('המשחק כבר התחיל, אפשר לצפות', 'The game has started, you can watch'));
+    else say('go', '', q, inGame ? WHAT[G.trait] || T('נוגעים בפטרייה מתאימה. אין לך? לא זורקים.', 'Tap a matching mushroom. None? Don\'t throw.') : T('המשחק כבר התחיל, אפשר לצפות', 'The game has started, you can watch'));
   } else {
     const { win, late, wrong } = G.res, bits = win ? [he(win.card)] : [];
     for (const w of wrong) bits.push(`${T('טעות של', 'Wrong,')} ${nameOf(w.id)}: ${he(w.card)}. ${joke('oops')}`);
@@ -471,7 +477,7 @@ const PARTS = [
 ];
 const partList = m => PARTS.map(([part, words]) => {
   const has = Object.keys(words).filter(t => m.t.includes(t) && (t !== 'purple' || m.t.includes('cup') === (part[1] !== 'Cap'))).map(t => t === 'decur' && m.t.includes('teeth') ? T('שיניים גולשות לרגל', 'teeth running down the stem') : t === 'decur' && m.t.includes('pores') ? T('נקבים גולשים לרגל', 'pores running down the stem') : t === 'adnate' && m.t.includes('pores') ? T('צינורות מחוברים לרגל', 'tubes attached to the stem') : T(...words[t]));
-  return has.length ? `<dt>${T(...part)}</dt><dd>${has.join(' · ')}</dd>` : '';
+  return has.length ? `<dt>${T(...part)}</dt><dd>${has.join(' · ')}</dd>${Object.keys(words).filter(t => WHAT[t] && m.t.includes(t)).map((t, i, l) => `<small>${l.length > 1 ? T(...words[t]) + ': ' : ''}${WHAT[t]}</small>`).join('')}` : '';
 }).join('');
 $('album').onclick = () => {
   $('bookt').textContent = MUSHROOMS.length + T(' הפטריות', ' mushrooms');
