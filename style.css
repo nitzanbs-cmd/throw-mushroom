@@ -170,3 +170,5 @@ body, #forest { background:#fdf7e6 !important; }
 #board { max-height:94vh; overflow-y:auto; } #ui { justify-self:end; min-height:36px; margin-bottom:-14px; }
 /* English */
 [dir=ltr] #table > * { direction:ltr; } [dir=ltr] .rules ul { padding:0 0 0 20px; } [dir=ltr] .pg i { text-align:left; font-weight:700; } [dir=ltr] .pg ul { padding:0 0 0 16px; }
+
+#player iframe { display:block; width:100%; aspect-ratio:16/9; border:0; border-radius:10px; } #songbox .by { margin-top:8px; }
