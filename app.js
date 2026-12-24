@@ -27,16 +27,18 @@ const people = [new Map(), new Map()];
 const present = () => { const m = new Map([...people[1], ...people[0]]); m.set(me.id, me); return [...m].sort((a, b) => a[1].at - b[1].at || (a[0] < b[0] ? -1 : 1)); };
 const level = () => G && G.easy === true ? LEVELS.easy : LEVELS.expert;   // chosen for the game against the computer; rooms play as experts
 const isHost = () => G && G.host === me.id;
-const show = id => { ['home', 'lobby', 'game', 'book'].forEach(s => $(s).hidden = s !== id); if (id !== 'lobby') song(false); };
-function song(on) {                                                  // her song, only while waiting; removing the player stops it
-  $('songbox').hidden = !on; $('song').setAttribute('aria-expanded', on);
-  if (!on) return $('player').replaceChildren();
+const show = id => { ['home', 'lobby', 'game', 'book'].forEach(s => $(s).hidden = s !== id); if (id !== 'lobby') song('lobby', false); };
+function song(where, on) {                                           // her song: waiting screen and end screen; removing the player stops it
+  const btn = $(where).querySelector('[data-song]'), box = $(where).querySelector('.songbox'), player = box.querySelector('.player');
+  box.hidden = !on; btn.setAttribute('aria-expanded', on);
+  if (!on) return player.replaceChildren();
   const f = document.createElement('iframe');
   f.src = 'https://www.youtube-nocookie.com/embed/F-CoFH_Uy2s?autoplay=1&playsinline=1&rel=0';
   f.title = 'שיר פטריות'; f.allow = 'autoplay; encrypted-media; fullscreen'; f.referrerPolicy = 'strict-origin-when-cross-origin';
-  $('player').replaceChildren(f);
+  player.replaceChildren(f);
 }
-$('song').onclick = () => song($('songbox').hidden);
+['lobby', 'end'].forEach(w => $(w).querySelector('[data-song]').onclick = () => song(w, $(w).querySelector('.songbox').hidden));
+$('end').addEventListener('close', () => song('end', false));
 const nm = p => p.bot && (BOTS.find(b => b.id === p.id) || p).name || p.name || '';   // the computer players' names, in my language
 const nameOf = id => nm(G.players.find(p => p.id === id) || {});
 const he = c => UI === 'en' ? sp(c).la : sp(c).he;

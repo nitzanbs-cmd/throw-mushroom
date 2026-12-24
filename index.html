@@ -9,7 +9,7 @@
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Karantina:wght@400;700&display=swap">
-<link rel="stylesheet" href="style.css?v=15">
+<link rel="stylesheet" href="style.css?v=16">
 </head>
 <body>
 <div id="forest" aria-hidden="true"></div>
@@ -70,9 +70,9 @@
     <button id="copy" class="second" data-en="Copy the link">העתקת הקישור</button>
   </div>
   <ul id="who"></ul>
-  <button id="song" type="button" class="second" aria-expanded="false" data-en="🎵 The mushroom song (in Hebrew)">🎵 שיר פטריות</button>
-  <div id="songbox" hidden>
-    <div id="player"></div>
+  <button type="button" data-song class="second" aria-expanded="false" data-en="🎵 The mushroom song (in Hebrew)">🎵 שיר פטריות</button>
+  <div class="songbox" hidden>
+    <div class="player"></div>
     <p class="by" data-en="Lyrics: Nitzan Bar Shmuel. Based on a song by Landon Carder. Made with SUNO.">מילים: ניצן בר שמואל. לפי שיר של Landon Carder. נעשה בעזרת SUNO.</p>
   </div>
   <p id="lobbymsg" class="msg" role="status"></p>
@@ -110,6 +110,11 @@
   </section>
   <p id="emsg" class="msg"></p>
   <div class="row"><button id="again" class="big" data-en="Play again">עוד משחק</button><button class="plain" data-exit data-en="Exit">יציאה</button></div>
+  <button type="button" data-song class="second" aria-expanded="false" data-en="🎵 The mushroom song (in Hebrew)">🎵 שיר פטריות</button>
+  <div class="songbox" hidden>
+    <div class="player"></div>
+    <p class="by" data-en="Lyrics: Nitzan Bar Shmuel. Based on a song by Landon Carder. Made with SUNO.">מילים: ניצן בר שמואל. לפי שיר של Landon Carder. נעשה בעזרת SUNO.</p>
+  </div>
   <div class="row tellrow" hidden><button type="button" class="plain" data-tell="joke" data-en="I have a joke">יש לי בדיחה</button><button type="button" class="plain" data-tell="opinion" data-en="How was it?">איך היה?</button></div>
   <p class="by" data-en="Game idea and development: Nitzan Bar Shmuel<br>Jokes: Nitzan and Claude, two spores that fused into one mycelium">רעיון ופיתוח המשחק: ניצן בר שמואל<br>בדיחות: ניצן וקלוד, שני נבגים שהתאחדו לתפטיר אחד</p>
 </dialog>
@@ -157,6 +162,6 @@
 <script src="draw.js?v=35"></script>
 <script src="net.js?v=8"></script>
 <script src="feedback.js?v=3"></script>
-<script src="app.js?v=39"></script>
+<script src="app.js?v=40"></script>
 </body>
 </html>
