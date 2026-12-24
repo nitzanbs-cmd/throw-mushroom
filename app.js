@@ -460,7 +460,7 @@ const PARTS = [
   [['מתחת לכובע', 'Under the cap'], {
     pores: ['צינורות ונקבים', 'pores'], redpores: ['נקבים אדומים', 'red pores'], yellowpores: ['נקבים צהובים', 'yellow pores'], teeth: ['שיניים', 'teeth'],
     whitegills: ['דפים לבנים, גם בבגרות', 'gills stay white'], pinkgills: ['דפים שהופכים לוורודים', 'gills turn pink'], blackgills: ['דפים שמשחירים', 'gills turn black'], orangegills: ['דפים כתומים', 'orange gills'],
-    free: ['דפים חופשיים', 'free gills'], notch: ['דפים עם מפרץ', 'notched gills'], adnate: ['דפים מחוברים לרגל', 'gills attached to the stem'], decur: ['דפים גולשים לרגל', 'gills running down the stem'] }],
+    free: ['דפים חופשיים', 'free gills'], notch: ['דפים עם מפרץ', 'notched gills'], adnate: ['דפים מחוברים לרגל', 'gills attached to the stem'], decur: ['דפים גולשים לרגל', 'gills running down the stem'], gap: ['רווח בין הצינורות לרגל', 'gap between the tubes and the stem'] }],
   [['רגל', 'Stem'], {
     redstem: ['עם אדום', 'with red'], yellowstem: ['צהובה', 'yellow'], ring: ['טבעת', 'ring'], volva: ['נרתיק בבסיס', 'volva'], bulb: ['בסיס בולבוסי', 'bulbous base'], fat: ['עבה ותפוחה', 'thick, swollen'],
     mesh: ['מרושתת', 'net pattern'], rough: ['קשקשית', 'scaly'], freckles: ['נמשים', 'freckles'], side: ['לא במרכז', 'off-centre'] }],
@@ -470,7 +470,7 @@ const PARTS = [
   [['בית גידול', 'Habitat'], { conifer: ['ליד עצי מחט', 'near conifers'], leaf: ['ליד עצי עלים', 'near broadleaf trees'], open: ['שטחים פתוחים', 'open places'], wood: ['על עץ או צמוד אליו', 'on or beside wood'], sand: ['גם בחולות', 'also in sand'], burnt: ['גם אחרי שריפה', 'also after a fire'] }],
 ];
 const partList = m => PARTS.map(([part, words]) => {
-  const has = Object.keys(words).filter(t => m.t.includes(t) && (t !== 'purple' || m.t.includes('cup') === (part[1] !== 'Cap'))).map(t => t === 'decur' && m.t.includes('teeth') ? T('שיניים גולשות לרגל', 'teeth running down the stem') : t === 'decur' && m.t.includes('pores') ? T('נקבים גולשים לרגל', 'pores running down the stem') : T(...words[t]));
+  const has = Object.keys(words).filter(t => m.t.includes(t) && (t !== 'purple' || m.t.includes('cup') === (part[1] !== 'Cap'))).map(t => t === 'decur' && m.t.includes('teeth') ? T('שיניים גולשות לרגל', 'teeth running down the stem') : t === 'decur' && m.t.includes('pores') ? T('נקבים גולשים לרגל', 'pores running down the stem') : t === 'adnate' && m.t.includes('pores') ? T('צינורות מחוברים לרגל', 'tubes attached to the stem') : T(...words[t]));
   return has.length ? `<dt>${T(...part)}</dt><dd>${has.join(' · ')}</dd>` : '';
 }).join('');
 $('album').onclick = () => {

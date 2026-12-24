@@ -1,7 +1,7 @@
 // The English game: Latin names, English traits and its own jokes (not translations, puns do not travel).
 const TRAITS_EN = {
   pores: 'Pores under the cap', net: 'Net-like pits', teeth: 'Teeth under the cap', free: 'Free gills, not touching the stem',
-  decur: 'Gills, pores or teeth running down the stem', notch: 'Gills notched at the stem', adnate: 'Gills attached to the stem',
+  decur: 'Gills, pores or teeth running down the stem', notch: 'Gills notched at the stem', adnate: 'Gills or tubes attached to the stem', gap: 'Gap between the tubes and the stem',
   ring: 'Ring on the stem', volva: 'Volva at the base', bulb: 'Bulbous base', fat: 'Thick, swollen stem', mesh: 'Net pattern on the stem',
   scales: 'Big scales on the cap', slime: 'Slimy, sticky cap', funnel: 'Funnel-shaped cap', bell: 'Bell-shaped or conical cap',
   ball: 'Ball or tuber shape', cup: 'Cup', ear: 'Ear', fan: 'Fan shape', powder: 'Puffs out a cloud of spores', milk: 'Oozes drops',
@@ -89,6 +89,7 @@ const JOKES_EN = {
     leaf: ['Leaf it alone.', 'Ground floor, acorn view.', 'Somebody should sweep here.', 'It hid under a leaf. Almost worked.'],
     open: ['A whole field, and you still stepped on it.', 'House with a garden, no mortgage.', 'Finally, a mushroom with reception.', 'Who brought the ball?'],
     burnt: ['First one back after the fire.', 'Likes it well done.', 'Everyone panicked. It opened a branch.', 'Hot property.'],
+    gap: ['Mind the gap.', 'They\'re on a break.', 'Still keeping their distance.', 'They need some space.'],
     white: ['Keep the red wine away.', 'Wash separately.', 'Elegant. Until it rains.', 'Here comes the bride.'],
     redcap: ['Red light! Nobody move.', 'Little Red wants her hood back.', 'Blushing. Someone paid it a compliment.', 'Caught red-capped.'],
     orangecap: ['Orange you glad you came?', 'Someone overdid the fake tan.', 'Fifty shades of carrot.', 'Traffic cone, forest edition.'],
