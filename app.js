@@ -28,13 +28,13 @@ const present = () => { const m = new Map([...people[1], ...people[0]]); m.set(m
 const level = () => G && G.easy === true ? LEVELS.easy : LEVELS.expert;   // chosen for the game against the computer; rooms play as experts
 const isHost = () => G && G.host === me.id;
 const show = id => { ['home', 'lobby', 'game', 'book'].forEach(s => $(s).hidden = s !== id); if (id !== 'lobby') song('lobby', false); };
-function song(where, on) {                                           // her song: waiting screen and end screen; removing the player stops it
+function song(where, on) {                                           // her song, or the original in English: waiting screen and end screen; removing the player stops it
   const btn = $(where).querySelector('[data-song]'), box = $(where).querySelector('.songbox'), player = box.querySelector('.player');
   box.hidden = !on; btn.setAttribute('aria-expanded', on);
   if (!on) return player.replaceChildren();
   const f = document.createElement('iframe');
-  f.src = 'https://www.youtube-nocookie.com/embed/F-CoFH_Uy2s?autoplay=1&playsinline=1&rel=0';
-  f.title = 'שיר פטריות'; f.allow = 'autoplay; encrypted-media; fullscreen'; f.referrerPolicy = 'strict-origin-when-cross-origin';
+  f.src = 'https://www.youtube-nocookie.com/embed/' + T('F-CoFH_Uy2s', '3RDjAtoqFiQ') + '?autoplay=1&playsinline=1&rel=0';
+  f.title = T('שיר פטריות', 'Mushroom Song'); f.allow = 'autoplay; encrypted-media; fullscreen'; f.referrerPolicy = 'strict-origin-when-cross-origin';
   player.replaceChildren(f);
 }
 ['lobby', 'end'].forEach(w => $(w).querySelector('[data-song]').onclick = () => song(w, $(w).querySelector('.songbox').hidden));
