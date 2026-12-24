@@ -124,7 +124,7 @@ function startRound(base = {}) {
   if (race.length && Math.random() < .75) pool = race;
   const trait = pool[Math.floor(Math.random() * pool.length)], nj = nextJokes(trait);
   G.j = nj.j;
-  const wait = Math.min(8500, 2500 + joke('wait').length * 60 + Math.floor(Math.random() * 800));   // a longer joke stays longer
+  const wait = Math.min(8500, 3500 + joke('wait').length * 60 + Math.floor(Math.random() * 800));   // a longer joke stays longer
   commit({ phase: 'race', round: G.round + 1, trait, wait, recent: [...G.recent, trait].slice(-5), res: null, out: [], ready: [], ...nj });
   later(resolve, wait + level().limit + 1000);
   const k = G.game + '.' + G.round;
@@ -183,7 +183,7 @@ setInterval(() => {
 }, 2000);
 
 /* ---------- every phone ---------- */
-let seen = '', rang = '', goAt = 0, thrown = null, revealTimer = 0;
+let seen = '', rang = '', goAt = 0, thrown = null, revealTimer = 0, goSoon = 0;
 function apply(s) {
   const prev = G && G.hands && G.hands[me.id]; G = s;
   if (s.phase === 'lobby') return drawLobby();
@@ -193,6 +193,7 @@ function apply(s) {
     seen = k; goAt = 0; thrown = null; clearTimeout(revealTimer);
     if ($('end').open) $('end').close();
     if ($('tell').open) $('tell').close();                          // what was written stays in the form
+    goSoon = performance.now() + s.wait;
     revealTimer = setTimeout(() => { revealTimer = 0; goAt = performance.now(); beep(720, .12); buzz(60); draw(); }, s.wait);
   }
   if (s.phase === 'result' || s.phase === 'end') {
@@ -220,10 +221,13 @@ function toss(c) {
 }
 
 /* the clock runs on every phone from the moment the trait appeared there */
-let lastSec = -1;
+let lastSec = -1, lastCount = 0;
+const count321 = () => { const n = G && G.phase === 'race' && !goAt && revealTimer ? Math.ceil((goSoon - performance.now()) / 1000) : 0; return n > 0 && n <= 3 ? n : 0; };   // 3, 2, 1 before the trait
 setInterval(() => {
   const on = !!G && G.phase === 'race' && goAt > 0, c = $('clock'), LIMIT = level().limit;
   c.hidden = !on;
+  const n = count321();
+  if (n !== lastCount) { lastCount = n; if (n) { draw(); beep(440, .08); $('big').animate([{ scale: 2.2 }, { scale: 1.5 }], 220); } }
   if (!on) { lastSec = -1; c.classList.remove('hot'); return; }
   const left = Math.max(0, LIMIT - (performance.now() - goAt)), sec = Math.ceil(left / 1000);
   c.style.setProperty('--p', left / LIMIT);
@@ -301,12 +305,12 @@ function paint(prev) {
   const funny = G.phase !== 'race' && joke('trait');
   $('mine').classList.toggle('joke', !!funny);
   $('mine').textContent = funny || `${nm(bottom)} · ${left === 1 ? T('קלף אחרון!', 'last card!') : left + T(' קלפים', ' cards')}`;
-  const say = (s, k, b, t) => { $('call').dataset.s = s; $('kick').textContent = k; $('big').textContent = b; $('big').classList.toggle('long', b.length > 20); $('sub').textContent = t; };
+  const say = (s, k, b, t) => { $('call').dataset.s = s; $('kick').textContent = k; $('big').textContent = b; $('big').classList.toggle('long', b.length > 20); $('big').classList.toggle('count', typeof b === 'number'); $('sub').textContent = t; };
   $('next').hidden = true;
   if (net && !online) return say('', '', T('מתחברים מחדש…', 'Reconnecting…'), '');
   const inGame = !!G.hands[me.id], q = TRAITS[G.trait];
   if (G.phase === 'race') {
-    if (!goAt) say('', T('סיבוב', 'Round') + ' ' + G.round, T('היכון…', 'Ready…'), inGame ? joke('wait') :T('המשחק כבר התחיל, אפשר לצפות', 'The game has started, you can watch'));
+    if (!goAt) say('', T('סיבוב', 'Round') + ' ' + G.round, count321() || T('היכון…', 'Ready…'), inGame ? joke('wait') :T('המשחק כבר התחיל, אפשר לצפות', 'The game has started, you can watch'));
     else if (thrown !== null) say('thrown', q, he(thrown) + T(' באוויר!', ' is flying!'), T('רגע, בודקים מי היה ראשון', 'Checking who was first'));
     else if (performance.now() - goAt >= level().limit) say('', q, T('נגמר הזמן!', 'Time\'s up!'), '');
     else say('go', '', q, inGame ? WHAT[G.trait] || T('נוגעים בפטרייה מתאימה. אין לך? לא זורקים.', 'Tap a matching mushroom. None? Don\'t throw.') : T('המשחק כבר התחיל, אפשר לצפות', 'The game has started, you can watch'));

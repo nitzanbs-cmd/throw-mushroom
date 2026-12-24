@@ -185,3 +185,4 @@ body, #forest { background:#fdf7e6 !important; }
 @media (max-width:699px) and (orientation:portrait) and (max-height:740px) { #call { height:186px; } }
 @media (max-width:699px) and (orientation:portrait) { #kick { font-size:14px; line-height:1.2; } #call { gap:3px; } #next { margin-top:2px; min-height:44px; } }
 #hand .card { aspect-ratio:auto; height:100%; min-width:0; }
+#big.count { color:var(--red); scale:1.5; }
