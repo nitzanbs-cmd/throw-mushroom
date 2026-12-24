@@ -174,4 +174,5 @@ body, #forest { background:#fdf7e6 !important; }
 .player iframe { display:block; width:100%; aspect-ratio:16/9; border:0; border-radius:10px; } #end [data-song] { width:100%; margin-top:12px; } .songbox .by { margin-top:8px; }
 
 .pg dl { margin:6px 0 0; font-size:16px; line-height:1.5; } .pg dt, .pg dd { display:inline; margin:0; } .pg dt { font-weight:700; } .pg dt::after { content:": "; } .pg dd::after { content:"\A"; white-space:pre; }
-.pg small { display:block; font-size:14px; line-height:1.4; opacity:.8; }
+#book h3 { margin:8px 0 -8px; font-size:20px; }
+#life b { display:inline; font:inherit; font-weight:700; color:inherit; }

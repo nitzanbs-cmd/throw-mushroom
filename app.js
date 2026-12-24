@@ -9,7 +9,7 @@ const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.f
 const sp = c => MUSHROOMS[c >> 1], CARDS = MUSHROOMS.length * 2;   // two cards (two pictures) for every species
 const fits = (c, t) => sp(c).t.includes(t);
 const T_IDS = Object.keys(TRAITS), MAX = 4;
-// words that need explaining: shown under the trait in the game and in the album
+// words that need explaining: shown under the trait in the game, and once below the whole album
 const WHAT = {
   myco: T('חיה בשותפות עם שורשי צמחים, נותנת מים ומינרלים ומקבלת סוכרים.', 'Partners with plant roots: gives water and minerals, gets sugars.'),
   sapro: T('מפרקת חומר אורגני מת, כמו עץ ועלים.', 'Breaks down dead organic matter, like wood and leaves.'),
@@ -477,11 +477,12 @@ const PARTS = [
 ];
 const partList = m => PARTS.map(([part, words]) => {
   const has = Object.keys(words).filter(t => m.t.includes(t) && (t !== 'purple' || m.t.includes('cup') === (part[1] !== 'Cap'))).map(t => t === 'decur' && m.t.includes('teeth') ? T('שיניים גולשות לרגל', 'teeth running down the stem') : t === 'decur' && m.t.includes('pores') ? T('נקבים גולשים לרגל', 'pores running down the stem') : t === 'adnate' && m.t.includes('pores') ? T('צינורות מחוברים לרגל', 'tubes attached to the stem') : T(...words[t]));
-  return has.length ? `<dt>${T(...part)}</dt><dd>${has.join(' · ')}</dd>${Object.keys(words).filter(t => WHAT[t] && m.t.includes(t)).map((t, i, l) => `<small>${l.length > 1 ? T(...words[t]) + ': ' : ''}${WHAT[t]}</small>`).join('')}` : '';
+  return has.length ? `<dt>${T(...part)}</dt><dd>${has.join(' · ')}</dd>` : '';
 }).join('');
 $('album').onclick = () => {
   $('bookt').textContent = MUSHROOMS.length + T(' הפטריות', ' mushrooms');
   $('pages').innerHTML = MUSHROOMS.map(m => `<article class="pg"><div class="pc">${picture(m)}</div><div>${UI === 'en' ? '' : `<b>${m.he}</b>`}<i>${m.la}</i><dl>${partList(m)}</dl></div></article>`).join('');
+  $('life').innerHTML = Object.keys(WHAT).map(t => `<b>${TRAITS[t]}:</b> ${WHAT[t]}`).join('<br>');
   show('book'); scrollTo(0, 0);
 };
 $('bookx').onclick = () => show('home');
