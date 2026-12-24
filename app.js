@@ -257,12 +257,24 @@ function layout() {
   const h = $('hand'), n = h.children.length; if (!n || $('game').hidden) return;
   const W = h.clientWidth - 8, H = h.clientHeight - 8, g = 8; let best = 0, cols = 3;
   for (let c = 1; c <= Math.min(n, 12); c++) { const r = Math.ceil(n / c), w = Math.min((W - g * (c - 1)) / c, (H - g * (r - 1)) / r / 1.42, 190); if (w > best) { best = w; cols = c; } }
-  if (best < 74) { cols = Math.max(3, Math.floor((W + g) / 90)); best = (W - g * (cols - 1)) / cols; h.style.alignContent = 'start'; } else h.style.alignContent = 'center';
+  if (best < 52) { cols = Math.max(4, Math.floor((W + g) / 90)); best = (W - g * (cols - 1)) / cols; h.style.alignContent = 'start'; } else h.style.alignContent = 'center';
+  const tall = Math.floor(best * 1.42);
+  if (best < 100) best = Math.min((W - g * (cols - 1)) / cols, best * 1.4);   // low on height: use the free width, long names need it
   best = Math.floor(best); h.style.gridTemplateColumns = `repeat(${cols},${best}px)`; h.style.setProperty('--w', best + 'px');
+  h.style.gridAutoRows = tall + 'px'; h.classList.toggle('small', best < 80);   // fixed rows: cards never slide over each other
 }
 new ResizeObserver(layout).observe($('hand'));
 
-function draw(prev) {
+// The middle box keeps one height on phones, so the cards never change size when a round starts; long text shrinks instead.
+function fitCall() {
+  const c = $('call'), b = $('big'), s = $('sub'); b.style.fontSize = s.style.fontSize = '';
+  if (innerWidth >= 700) return;
+  $('clock').hidden = !(G.phase === 'race' && goAt > 0);   // measure with the clock already in or out
+  let x = parseFloat(getComputedStyle(b).fontSize), y = 15;
+  while (c.scrollHeight > c.clientHeight + 1 && (x > 22 || y > 11)) { if (x > 22) b.style.fontSize = (x -= 2) + 'px'; if (x <= 30 && y > 11) s.style.fontSize = (y -= .5) + 'px'; }
+}
+function draw(prev) { paint(prev); if (G && G.hands) fitCall(); }
+function paint(prev) {
   if (!G || !G.hands) return;
   drawHand(prev);
   const here = new Set(present().map(([id]) => id));
@@ -289,7 +301,7 @@ function draw(prev) {
   const funny = G.phase !== 'race' && joke('trait');
   $('mine').classList.toggle('joke', !!funny);
   $('mine').textContent = funny || `${nm(bottom)} · ${left === 1 ? T('קלף אחרון!', 'last card!') : left + T(' קלפים', ' cards')}`;
-  const say = (s, k, b, t) => { $('call').dataset.s = s; $('kick').textContent = k; $('big').textContent = b; $('sub').textContent = t; };
+  const say = (s, k, b, t) => { $('call').dataset.s = s; $('kick').textContent = k; $('big').textContent = b; $('big').classList.toggle('long', b.length > 20); $('sub').textContent = t; };
   $('next').hidden = true;
   if (net && !online) return say('', '', T('מתחברים מחדש…', 'Reconnecting…'), '');
   const inGame = !!G.hands[me.id], q = TRAITS[G.trait];

@@ -176,3 +176,12 @@ body, #forest { background:#fdf7e6 !important; }
 .pg dl { margin:6px 0 0; font-size:16px; line-height:1.5; } .pg dt, .pg dd { display:inline; margin:0; } .pg dt { font-weight:700; } .pg dt::after { content:": "; } .pg dd::after { content:"\A"; white-space:pre; }
 #book h3 { margin:8px 0 -8px; font-size:20px; }
 #life b { display:inline; font:inherit; font-weight:700; color:inherit; }
+#hand.small .nm { font-size:10.5px; line-height:1.1; height:3.4em; padding:0 1px; overflow-wrap:anywhere; }
+@media (max-width:699px) { #big.long { font-size:clamp(26px,8vw,38px); } }
+@media (max-width:699px) and (orientation:portrait) {
+  #call { height:214px; min-height:0; overflow-y:auto; } #mine, #mine.joke { height:44px; min-height:0; display:grid; place-items:center; font-size:14px; line-height:1.25; padding-block:0; overflow:hidden; }
+  .seat.top { height:92px; min-height:0; }
+}
+@media (max-width:699px) and (orientation:portrait) and (max-height:740px) { #call { height:186px; } }
+@media (max-width:699px) and (orientation:portrait) { #kick { font-size:14px; line-height:1.2; } #call { gap:3px; } #next { margin-top:2px; min-height:44px; } }
+#hand .card { aspect-ratio:auto; height:100%; min-width:0; }
