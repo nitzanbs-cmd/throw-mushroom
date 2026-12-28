@@ -64,7 +64,7 @@ const TRAITS = {
 // A card's number depends on the order of this list, so new species go at the end.
 const M = (id, he, la, t) => ({ id, he, la, t: t.split(' ') });
 const MUSHROOMS = [
-  M(716, 'אורניה ים-תיכונית', 'Suillus mediterraneensis', 'pores adnate slime browncap yellowpores yellowstem freckles conifer myco'),
+  M(714, 'אורניית נימים', 'Suillus collinitus', 'pores adnate slime browncap yellowpores yellowstem freckles conifer myco'),
   M(378, 'נטופה ערבה', 'Lactarius deliciosus', 'decur funnel milk green orangecap orangegills conifer myco'),
   M(771, 'נרתיקנית נאה-דביקה', 'Volvopluteus gloiocephalus', 'free volva slime umbo greycap pinkgills open sapro'),
   M(836, 'נטופה ים-תיכונית', 'Lactarius mediterraneensis', 'decur adnate funnel milk yellow orangecap leaf myco'),

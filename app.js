@@ -73,7 +73,7 @@ function nextJokes(trait) {
   store.set('jokes2', c);
   return { j };
 }
-const the = w => w.includes('-') ? w.replace('-', '-ה') : 'ה' + w;   // האורניה, but ירוקת-הדפים
+const the = w => w === 'אורניית' ? 'האורניה' : w.includes('-') ? w.replace('-', '-ה') : 'ה' + w;   // האורניה, but ירוקת-הדפים
 const flew = x => {
   if (UI === 'en') return `${nameOf(x.id)} threw the ${he(x.card).split(' ')[0]}!`;
   const p = G.players.find(p => p.id === x.id) || {}, verb = p.g === 'f' ? 'העיפה' : p.g === 'm' ? 'העיף' : 'העיפ/ה';

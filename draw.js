@@ -88,7 +88,7 @@ function art(m, bare) {
 
   const D = {
     /* ---------- גושיות ואורניה: צינורות ---------- */
-    716: () => on('needles') + shroom({ y: 50, r: 39, h: 33, w: 13, cap: '#cf8a34', hym: '#f0d64a', stem: '#f2e3a0', under: 'pores', tex: specks('#a5672a', 1.1) }) + shine(27, 32) + line('M56,20 L82,34 M58,19 L76,40', 1.6, '#4c3a1c', 1) + drop(80, 46, '#f0d9a0') + drop(22, 48, '#f0d9a0', .8),
+    714: () => on('needles') + shroom({ y: 50, r: 39, h: 33, w: 13, cap: '#cf8a34', hym: '#f0d64a', stem: '#f2e3a0', under: 'pores', tex: specks('#a5672a', 1.1) }) + shine(27, 32) + line('M56,20 L82,34 M58,19 L76,40', 1.6, '#4c3a1c', 1) + drop(80, 46, '#f0d9a0') + drop(22, 48, '#f0d9a0', .8),
     85: () => on('leaves') + shroom({ y: 52, r: 44, h: 42, w: 24, b: 32, sw: 6, cap: '#4a2d1c', hym: '#f3ecd4', stem: '#bd9468', under: 'pores', tex: mesh('#f0dcb8'), top: (...q) => cracks('#a07a56')(...q) + `<path d="M14,40 Q24,20 44,16" fill="none" stroke="#7a5236" stroke-width="7" stroke-linecap="round"/>` }),
     110: () => on('leaves') + shroom({ y: 46, r: 41, h: 32, w: 22, b: 50, sw: 14, cap: '#c4beb0', hym: '#d2331f', stem: '#e2694a', under: 'pores', tex: both((x, y) => `<rect x="0" y="${y}" width="100" height="20" fill="#f0c04a"/>`, mesh('#a51d12')) }) + stain(56, 28, '#2a6bb5'),
     86: () => (bare ? '' : `<path d="M4,98 Q50,90 96,98 V116 H4 Z" fill="#a88f60" filter="url(#wash)"/>`) + shroom({ y: 45, r: 40, h: 32, w: 24, b: 3, base: 117, sw: 12, root: 1, cap: '#f8f4ea', hym: '#f2dc3c', stem: '#f4e9b8', under: 'pores', top: cracks('#b9a98a') }) + stain(20, 47, '#2a6bb5', .8),
@@ -151,7 +151,7 @@ function art(m, bare) {
   return `<svg viewBox="0 0 100 120" aria-hidden="true">${(D[m.id] || D[11])()}</svg>`;
 }
 const HERS = { 485: 'morel_moss' };
-const AI = [110, 566, 163, 48, 378, 716, 409, 502, 319, 836, 771, 130, 43, 85, 433, 74, 80, 127, 180, 684, 585, 40, 446, 523, 578, 686, 688, 86, 94, 95, 386, 140, 160, 172, 439, 276, 325, 415, 575, 26, 629, 627, 651, 678, 717, 747, 753];
+const AI = [110, 566, 163, 48, 378, 714, 409, 502, 319, 836, 771, 130, 43, 85, 433, 74, 80, 127, 180, 684, 585, 40, 446, 523, 578, 686, 688, 86, 94, 95, 386, 140, 160, 172, 439, 276, 325, 415, 575, 26, 629, 627, 651, 678, 717, 747, 753];
 const picture = (m, k = 0) => `<img class="her${k ? ' flipx' : ''}" src="${HERS[m.id] ? 'pics/' + m.id + '.webp?v=8' : (AI.includes(m.id) ? 'pics/' + m.id + '.webp?v=8' : 'baked/' + m.id + '.webp')}" alt="">`;
 
 // The forest behind everything: three depths of trunks, bushes, soil and small ferns
