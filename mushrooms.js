@@ -92,7 +92,7 @@ const MUSHROOMS = [
   M(585, 'אוזנית הכלך', 'Pleurotus eryngii', 'decur side browncap whitegills open sapro para'),
   M(40, 'פקועה יערית', 'Agaricus silvicola', 'free ring white pinkgills blackgills conifer leaf sapro yellow bulb'),
   M(86, 'גושית חיוורת', 'Caloboletus radicans', 'pores gap fat blue white crack yellowpores yellowstem leaf myco'),
-  M(94, 'גושית צהבהבה', 'Hemileccinum impolitum', 'pores gap fat crack browncap yellowpores yellowstem freckles leaf myco'),
+  M(94, 'גושית צהבהבה', 'Hemileccinum impolitum', 'pores gap fat crack browncap yellowpores yellowstem leaf myco'),
   M(95, 'גושית זאב', 'Rubroboletus lupinus', 'pores gap fat blue redcap redpores redstem yellowstem leaf myco'),
   M(386, 'גושנית משחימה', 'Leccinum lepidum', 'pores gap fat crack rough browncap yellowpores yellowstem leaf myco slime'),
   M(140, 'משפכנית לבנה', 'Leucocybe candicans', 'decur funnel white whitegills conifer leaf sapro'),
