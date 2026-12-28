@@ -68,7 +68,7 @@ const MUSHROOMS = [
   M(378, 'נטופה ערבה', 'Lactarius deliciosus', 'decur funnel milk green orangecap orangegills conifer myco'),
   M(771, 'נרתיקנית נאה-דביקה', 'Volvopluteus gloiocephalus', 'free volva slime umbo greycap pinkgills open sapro'),
   M(836, 'נטופה ים-תיכונית', 'Lactarius mediterraneensis', 'decur adnate funnel milk yellow orangecap leaf myco'),
-  M(130, 'קמרונית אדמדמה', 'Chroogomphus mediterraneus', 'decur slime umbo redcap browncap orangegills conifer myco para'),
+  M(130, 'קמרונית אדמדמה', 'Chroogomphus mediterraneus', 'decur slime umbo browncap orangegills conifer myco para'),
   M(43, 'פקועה מצהיבה', 'Agaricus xanthodermus', 'free ring bulb yellow white pinkgills blackgills conifer leaf open sapro'),
   M(85, 'גושית ארד', 'Boletus aereus', 'pores gap mesh fat crack browncap leaf myco'),
   M(110, 'גושית שטן', 'Rubroboletus satanas', 'pores gap mesh fat blue greycap redpores redstem yellowstem leaf myco'),
