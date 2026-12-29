@@ -473,31 +473,23 @@ const playSolo = easy => { me.name = $('me').value.trim() || T('אני', 'Me'); 
 document.querySelectorAll('[name=g]').forEach(r => { r.checked = r.value === me.g; r.onchange = () => store.set('g', me.g = r.value); });
 document.querySelectorAll('[name=lang]').forEach(r => { r.checked = r.value === lang; r.onchange = () => { lang = r.value; store.set('lang', lang); drawFan(); }; });
 const drawFan = () => $('fan').innerHTML = [14, 2, 40, 38].map(c => `<div class="card">${cardHTML(c)}</div>`).join('');
-// The album lists every species part by part, in short words: [part, { trait: [Hebrew, English] }]
-const PARTS = [
-  [['כובע', 'Cap'], {
-    white: ['לבן', 'white'], redcap: ['אדום או אדמדם', 'red or reddish'], orangecap: ['כתום או כתמתם', 'orange or orangish'], browncap: ['חום', 'brown'], greycap: ['אפור', 'grey'], purple: ['סגול', 'purple'],
-    funnel: ['משפכני', 'funnel-shaped'], bell: ['פעמוני או חרוטי', 'bell-shaped or conical'], umbo: ['פיטם במרכז', 'bump in the middle'], scales: ['קשקשים גדולים', 'big scales'],
-    slime: ['רירי ודביק', 'slimy, sticky'], crack: ['נסדק ביובש', 'cracks when dry'], fringe: ['שוליים מצויצים', 'fringed edge'] }],
-  [['מתחת לכובע', 'Under the cap'], {
-    pores: ['צינורות ונקבים', 'pores'], redpores: ['נקבים אדומים', 'red pores'], yellowpores: ['נקבים צהובים', 'yellow pores'], teeth: ['שיניים', 'teeth'],
-    whitegills: ['דפים לבנים, גם בבגרות', 'gills stay white'], pinkgills: ['דפים שהופכים לוורודים', 'gills turn pink'], blackgills: ['דפים שמשחירים', 'gills turn black'], orangegills: ['דפים כתומים', 'orange gills'],
-    free: ['דפים חופשיים', 'free gills'], notch: ['דפים עם מפרץ', 'notched gills'], adnate: ['דפים מחוברים לרגל', 'gills attached to the stem'], decur: ['דפים גולשים לרגל', 'gills running down the stem'], gap: ['רווח בין הצינורות לרגל', 'gap between the tubes and the stem'] }],
-  [['רגל', 'Stem'], {
-    redstem: ['עם אדום', 'with red'], yellowstem: ['צהובה', 'yellow'], ring: ['טבעת', 'ring'], volva: ['נרתיק בבסיס', 'volva'], bulb: ['בסיס בולבוסי', 'bulbous base'], fat: ['עבה ותפוחה', 'thick, swollen'],
-    mesh: ['מרושתת', 'net pattern'], rough: ['קשקשית', 'scaly'], freckles: ['נמשים', 'freckles'], side: ['לא במרכז', 'off-centre'] }],
-  [['צורה וצבע', 'Shape and colour'], { net: ['שקעים כמו רשת', 'net-like pits'], ball: ['כדור או פקעת', 'ball or tuber'], cup: ['גביע', 'cup'], ear: ['אוזן', 'ear'], fan: ['מניפה', 'fan'], purple: ['יש בה סגול', 'something purple'] }],
-  [['מה קורה לה', 'What it does'], { blue: ['מכחילה במגע או בחתך', 'bruises blue'], green: ['מוריקה', 'turns green'], yellow: ['מצהיבה במגע או בחתך', 'bruises yellow'], milk: ['מפרישה טיפות', 'oozes drops'], powder: ['משחררת ענן נבגים', 'puffs out spores'] }],
-  [['אורח חיים', 'Way of life'], { myco: ['מיקוריטית', 'mycorrhizal'], sapro: ['ספרוטרופית', 'saprotrophic'], para: ['טפילית', 'parasitic'] }],
-  [['בית גידול', 'Habitat'], { conifer: ['ליד עצי מחט', 'near conifers'], leaf: ['ליד עצים רחבי עלים', 'near broadleaf trees'], open: ['שטחים פתוחים', 'open places'], wood: ['על עץ או צמוד אליו', 'on or beside wood'], sand: ['גם בחולות', 'also in sand'], burnt: ['גם אחרי שריפה', 'also after a fire'] }],
-];
-const partList = m => PARTS.map(([part, words]) => {
-  const has = Object.keys(words).filter(t => m.t.includes(t) && (t !== 'purple' || m.t.includes('cup') === (part[1] !== 'Cap'))).map(t => t === 'decur' && m.t.includes('teeth') ? T('שיניים גולשות לרגל', 'teeth running down the stem') : t === 'decur' && m.t.includes('pores') ? T('נקבים גולשים לרגל', 'pores running down the stem') : t === 'adnate' && m.t.includes('pores') ? T('צינורות מחוברים לרגל', 'tubes attached to the stem') : T(...words[t]));
-  return has.length ? `<dt>${T(...part)}</dt><dd>${has.join(' · ')}</dd>` : '';
-}).join('');
+// The album: one field-guide card for every species. Texts are in cards.js and cards_en.js
+const MONTHS = T(['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר'], ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']);
+const size = s => s.replace(/(\d[\d.]*(?:–[\d.]+)?) (ס"מ|cm)/g, '<bdi class="nb">$1 $2</bdi>');
+const part = (t, v) => `<section><h4>${t}</h4><p>${size(v)}</p></section>`;
+const look = (t, v) => `<section><h4>${t}</h4><dl><dt>${T('צורה', 'Shape')}</dt><dd>${size(v[0])}</dd><dt>${T('צבע', 'Colour')}</dt><dd>${v[1]}</dd></dl></section>`;
+const infoCard = (m, i) => {
+  const c = (UI === 'en' ? INFO_EN : INFO)[m.id], f = FAMILY[m.id], fertile = part(T('שכבה פורייה', 'Fertile layer'), c.u);
+  const names = UI === 'en' ? `<h3>${i + 1}. <i>${m.la}</i></h3><small>${f[1]}</small>` : `<h3>${i + 1}. ${m.he}</h3><i>${m.la}</i><small>${f[0] ? 'משפחת ה' + f[0] : f[1]}</small>`;
+  return `<article class="info"><header>${names}</header>
+<div class="look">${picture(m).replace('<img', '<img loading="lazy"')}<div class="hab">${HABITAT[m.id].split(' ').map(k => `<figure><img loading="lazy" src="pics/hab/${k}.webp" alt=""><figcaption>${T(...HAB[k])}</figcaption></figure>`).join('')}</div></div>
+<div class="facts">${part(T('בית גידול', 'Habitat'), c.h)}${c.b ? look(T('גוף הפטרייה', 'Body'), c.b) + fertile : look(T('כובע', 'Cap'), c.c) + fertile + look(T('רגל', 'Stem'), c.r)}${part(T('אורח חיים', 'Way of life'), Object.keys(WHAT).filter(t => m.t.includes(t)).map(t => TRAITS[t]).join(', '))}</div>
+<div class="year"><h4>${T('עונה', 'Season')}</h4>${[8, 9, 10, 11, 0, 1, 2, 3, 4, 5, 6, 7].map(k => `<span class="s${SEASON[m.id][k]}" title="${MONTHS[k]}"><u>${MONTHS[k]}</u><em>${k + 1}</em></span>`).join('')}</div>
+<div class="fun"><h4>${T('משהו מעניין', 'Something interesting')}</h4><p>${c.w}</p></div></article>`;
+};
 $('album').onclick = () => {
   $('bookt').textContent = MUSHROOMS.length + T(' הפטריות', ' mushrooms');
-  $('pages').innerHTML = MUSHROOMS.map(m => `<article class="pg"><div class="pc">${picture(m)}</div><div>${UI === 'en' ? '' : `<b>${m.he}</b>`}<i>${m.la}</i><dl>${partList(m)}</dl></div></article>`).join('');
+  $('pages').innerHTML = MUSHROOMS.map(infoCard).join('');
   $('life').innerHTML = Object.keys(WHAT).map(t => `<b>${TRAITS[t]}:</b> ${WHAT[t]}`).join('<br>');
   show('book'); scrollTo(0, 0);
 };

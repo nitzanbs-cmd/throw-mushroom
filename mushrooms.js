@@ -112,4 +112,6 @@ const MUSHROOMS = [
   M(717, 'שרועית אפרכסית', 'Tapinella panuoides', 'ear decur wood orangegills conifer sapro'),
   M(747, 'ישעורית מרה', 'Tricholoma batschii', 'adnate notch redcap browncap whitegills conifer leaf myco'),
   M(753, 'ישעורית אפורה', 'Tricholoma terreum', 'notch umbo greycap conifer myco'),
+  M(268, 'שקועית האורנים', 'Geopora arenicola', 'cup sand conifer myco'),
+  M(683, 'ספלונית אדומה', 'Sarcoscypha coccinea', 'cup wood leaf sapro'),
 ];
