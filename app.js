@@ -489,7 +489,7 @@ const infoCard = (m, i) => {
 };
 $('album').onclick = () => {
   $('bookt').textContent = MUSHROOMS.length + T(' הפטריות', ' mushrooms');
-  $('pages').innerHTML = MUSHROOMS.map(infoCard).join('');
+  $('pages').innerHTML = [...MUSHROOMS].sort((a, b) => UI === 'en' ? a.la.localeCompare(b.la, 'en') : a.he.localeCompare(b.he, 'he')).map(infoCard).join('');
   $('life').innerHTML = Object.keys(WHAT).map(t => `<b>${TRAITS[t]}:</b> ${WHAT[t]}`).join('<br>');
   show('book'); scrollTo(0, 0);
 };
