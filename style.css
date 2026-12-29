@@ -202,3 +202,6 @@ body, #forest { background:#fdf7e6 !important; }
   .info { grid-template-columns:minmax(0,1fr); grid-template-areas:"h" "l" "y" "f"; } .look > img { max-width:220px; margin:auto; }
   .year { flex-direction:row; border:1px solid #cbb592; border-radius:4px; margin:0 16px; overflow:hidden; } .year h4, .year u { display:none; } .year em { display:block; } .year span { border-top:0; border-inline-start:1px solid #e3d5b3; min-height:30px; } .year span:first-of-type { border:0; }
 }
+/* rows keep their full height: text never slides under the button */
+@media (max-width:699px) { #call { grid-auto-rows:max-content; align-content:safe center; } }
+.seat .card .nm { height:3.4em; overflow-wrap:anywhere; }

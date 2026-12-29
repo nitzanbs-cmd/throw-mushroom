@@ -266,18 +266,28 @@ function layout() {
   if (best < 100) best = Math.min((W - g * (cols - 1)) / cols, best * 1.4);   // low on height: use the free width, long names need it
   best = Math.floor(best); h.style.gridTemplateColumns = `repeat(${cols},${best}px)`; h.style.setProperty('--w', best + 'px');
   h.style.gridAutoRows = tall + 'px'; h.classList.toggle('small', best < 80);   // fixed rows: cards never slide over each other
+  fitNames(h);
+}
+// a long name gets smaller letters instead of being cut
+function fitNames(box) {
+  box.querySelectorAll('.nm').forEach(e => {
+    e.style.fontSize = ''; const h = e.clientHeight; e.style.height = h + 'px';
+    let x = parseFloat(getComputedStyle(e).fontSize);
+    while ((e.scrollHeight > h + 1 || e.scrollWidth > e.clientWidth) && x > 7.5) e.style.fontSize = (x -= .5) + 'px';
+    e.style.height = e.style.fontSize ? h + 'px' : '';
+  });
 }
 new ResizeObserver(layout).observe($('hand'));
 
 // The middle box keeps one height on phones, so the cards never change size when a round starts; long text shrinks instead.
 function fitCall() {
-  const c = $('call'), b = $('big'), s = $('sub'); b.style.fontSize = s.style.fontSize = '';
+  const c = $('call'), b = $('big'), s = $('sub'), k = $('kick'); b.style.fontSize = s.style.fontSize = k.style.fontSize = '';
   if (innerWidth >= 700) return;
   $('clock').hidden = !(G.phase === 'race' && goAt > 0);   // measure with the clock already in or out
   let x = parseFloat(getComputedStyle(b).fontSize), y = 15;
-  while (c.scrollHeight > c.clientHeight + 1 && (x > 22 || y > 11)) { if (x > 22) b.style.fontSize = (x -= 2) + 'px'; if (x <= 30 && y > 11) s.style.fontSize = (y -= .5) + 'px'; }
+  while (c.scrollHeight > c.clientHeight + 1 && (x > 22 || y > 11)) { if (x > 22) b.style.fontSize = (x -= 2) + 'px'; if (x <= 30 && y > 11) s.style.fontSize = (y -= .5) + 'px'; if (x <= 26) k.style.fontSize = '12px'; }
 }
-function draw(prev) { paint(prev); if (G && G.hands) fitCall(); }
+function draw(prev) { paint(prev); if (G && G.hands) { fitCall(); document.querySelectorAll('.seat .card').forEach(fitNames); } }
 function paint(prev) {
   if (!G || !G.hands) return;
   drawHand(prev);
@@ -317,7 +327,7 @@ function paint(prev) {
   } else {
     const { win, late, wrong } = G.res, bits = win ? [he(win.card)] : [];
     for (const w of wrong) bits.push(`${T('טעות של', 'Wrong,')} ${nameOf(w.id)}: ${he(w.card)}. ${joke('oops')}`);
-    if (late.length) bits.push(`${T('מאוחר מדי', 'Too late')}: ${late.map(x => nameOf(x.id)).join(', ')}`);
+    if (late.length && innerWidth >= 700) bits.push(`${T('מאוחר מדי', 'Too late')}: ${late.map(x => nameOf(x.id)).join(', ')}`);
     if (!win && !wrong.length) bits.push(joke('none'));
     if (inGame && ![win, ...late, ...wrong].some(x => x && x.id === me.id) && !G.hands[me.id].some(c => fits(c, G.trait))) bits.push(T('הפעם לא הייתה לך פטרייה מתאימה', 'You had no matching mushroom this time'));
     say('', q, win ? flew(win) : wrong.length ? T('אף אחד לא נפטר מקלף', 'Nobody got rid of a card') : T('נגמר הזמן!', 'Time\'s up!'), bits.join(' · '));
