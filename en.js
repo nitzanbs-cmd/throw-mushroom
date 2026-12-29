@@ -1,6 +1,6 @@
 // The English game: Latin names, English traits and its own jokes (not translations, puns do not travel).
 const TRAITS_EN = {
-  pores: 'Pores under the cap', net: 'Net-like pits', teeth: 'Teeth under the cap', free: 'Free gills, not touching the stem',
+  pores: 'Sponge or pores under the cap', net: 'Net-like pits', teeth: 'Teeth under the cap', free: 'Free gills, not touching the stem',
   decur: 'Gills, pores or teeth running down the stem', notch: 'Gills notched at the stem', adnate: 'Gills or tubes attached to the stem', gap: 'Gap between the tubes and the stem',
   ring: 'Ring on the stem', volva: 'Volva at the base', bulb: 'Bulbous base', fat: 'Thick, swollen stem', mesh: 'Net pattern on the stem',
   scales: 'Big scales on the cap', slime: 'Slimy, sticky cap', funnel: 'Funnel-shaped cap', bell: 'Bell-shaped or conical cap',
