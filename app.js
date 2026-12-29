@@ -504,7 +504,7 @@ $('album').onclick = () => {
 };
 $('bookx').onclick = () => show('home');
 $('me').value = me.name; drawFan(); drawMute();
-$('forest').innerHTML = '<img class="f1" src="pics/morel_moss.webp" alt=""><img class="f2" src="pics/log_group.webp" alt="">';
+$('forest').innerHTML = '<div class="trees"></div>';
 const hash = () => (/^#(\d{4})$/.exec(location.hash) || [])[1];
 if (hash()) {
   $('code').value = hash();
