@@ -155,7 +155,7 @@ body, #forest { background:#fdf7e6 !important; }
 .pg .pc { background:#fffdf6; }
 #call { background:#fffdf6; color:#33241a; border-color:#cbb592; box-shadow:0 2px 8px #6b4a2a26; } #call[data-s=thrown] { background:#5f7a3a; }
 #call[data-s=go] { background-image:none; }
-.backs i { background:radial-gradient(circle at 50% 42%, #b01313 0 5px, #0000 5.6px), linear-gradient(#b01313,#b01313) 50% 72%/3px 11px no-repeat, #fffdf6; border:1px solid #b99b70; }
+.backs i { background:url(pics/back.webp) center/100% 100% #4a633f; border:1.5px solid #fffdf6; box-shadow:0 0 0 1px #b99b70; }
 .form, #lobby { background:#fffdf6e8; border-color:#dcc9a4; }
 #forest { background:radial-gradient(120% 60% at 50% 0, #fffdf5, #fdf7e6 60%, #f3e8cb) !important; }
 #forest img { position:absolute; bottom:0; opacity:.5; mix-blend-mode:multiply; -webkit-mask:radial-gradient(closest-side, #000 60%, #0000); mask:radial-gradient(closest-side, #000 60%, #0000); }
