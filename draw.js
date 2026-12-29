@@ -152,7 +152,7 @@ function art(m, bare) {
 }
 const HERS = { 485: 'morel_moss' };
 const AI = [110, 566, 163, 48, 378, 714, 409, 502, 319, 836, 771, 130, 43, 85, 433, 74, 80, 127, 180, 684, 585, 40, 446, 523, 578, 686, 688, 86, 94, 95, 386, 140, 160, 172, 439, 276, 325, 415, 575, 26, 629, 627, 651, 678, 717, 747, 753];
-const picture = (m, k = 0) => `<img class="her${k ? ' flipx' : ''}" src="${HERS[m.id] ? 'pics/' + m.id + '.webp?v=8' : (AI.includes(m.id) ? 'pics/' + m.id + '.webp?v=8' : 'baked/' + m.id + '.webp')}" alt="">`;
+const picture = (m, k = 0) => `<img class="her${k ? ' flipx' : ''}" src="${HERS[m.id] ? 'pics/' + m.id + '.webp?v=9' : (AI.includes(m.id) ? 'pics/' + m.id + '.webp?v=9' : 'baked/' + m.id + '.webp')}" alt="">`;
 
 // The forest behind everything: three depths of trunks, bushes, soil and small ferns
 function forest(el) {
