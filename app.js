@@ -503,10 +503,10 @@ const look = (t, v) => `<section><h4>${t}</h4><dl><dt>${T('צורה', 'Shape')}<
 const infoCard = (m, i) => {
   const c = (UI === 'en' ? INFO_EN : INFO)[m.id], f = FAMILY[m.id], fertile = part(T('שכבה פורייה', 'Fertile layer'), c.u);
   const names = UI === 'en' ? `<h3>${i + 1}. <i>${m.la}</i></h3><small>${f[1]}</small>` : `<h3>${i + 1}. ${m.he}</h3><i>${m.la}</i><small>${f[0] ? 'משפחת ה' + f[0] : f[1]}</small>`;
-  return `<article class="info"><header>${names}</header>
+  return `<article class="info" data-m="${m.id}"><header>${names}</header>
 <div class="look">${picture(m).replace('<img', '<img loading="lazy"')}<div class="hab">${HABITAT[m.id].split(' ').map(k => `<figure><img loading="lazy" src="pics/hab/${k}.webp" alt=""><figcaption>${T(...HAB[k])}</figcaption></figure>`).join('')}</div></div>
 <div class="facts">${part(T('בית גידול', 'Habitat'), c.h)}${c.b ? look(T('גוף הפטרייה', 'Body'), c.b) + fertile : look(T('כובע', 'Cap'), c.c) + fertile + look(T('רגל', 'Stem'), c.r)}${c.x ? part(T('שינוי צבע', 'Colour change'), c.x) : ''}${part(T('אורח חיים', 'Way of life'), Object.keys(WHAT).filter(t => m.t.includes(t)).map(t => TRAITS[t]).join(', ') || c.l)}</div>
-<div class="year"><h4>${T('עונה', 'Season')}</h4>${[8, 9, 10, 11, 0, 1, 2, 3, 4, 5, 6, 7].map(k => `<span class="s${SEASON[m.id][k]}" title="${MONTHS[k]}"><u>${MONTHS[k]}</u><em>${k + 1}</em></span>`).join('')}</div></article>`;
+<div class="year"><h4>${T('עונה', 'Season')}</h4>${[8, 9, 10, 11, 0, 1, 2, 3, 4, 5, 6, 7].map(k => `<span class="s${SEASON[m.id][k]}" title="${MONTHS[k]}"><u>${MONTHS[k]}</u><em>${k + 1}</em></span>`).join('')}</div><div class="shots" data-m="${m.id}"></div></article>`;
 };
 const byName = () => [...MUSHROOMS].sort((a, b) => UI === 'en' ? a.la.localeCompare(b.la, 'en') : a.he.localeCompare(b.he, 'he'));
 const sourceRow = m => `<li><b>${UI === 'en' ? `<i>${m.la}</i>` : m.he}</b> ${SOURCES[m.id].map(([k, u, who]) => `<a href="${u}" target="_blank" rel="noopener">${[].concat(SOURCE_NAMES[k])[UI === 'en' ? 1 : 0] || SOURCE_NAMES[k]}${who ? `: <bdi>${who}</bdi>` : ''}</a>`).join(', ')}</li>`;
@@ -515,7 +515,13 @@ $('album').onclick = () => {
   $('pages').innerHTML = byName().map(infoCard).join('');
   $('life').innerHTML = Object.keys(WHAT).map(t => `<b>${TRAITS[t]}:</b> ${WHAT[t]}`).join('<br>');
   $('srcs').querySelector('ul').innerHTML = byName().map(sourceRow).join('');
+  $('find').value = ''; $('nofind').textContent = ''; fillShots();
   show('book'); scrollTo(0, 0);
+};
+$('find').oninput = () => {
+  const on = new Set(findMushrooms($('find').value).map(m => String(m.id)));
+  document.querySelectorAll('#pages .info').forEach(a => a.hidden = !on.has(a.dataset.m));
+  $('nofind').textContent = on.size ? '' : T('לא מצאנו פטרייה בשם הזה.', 'No mushroom with this name.');
 };
 $('bookx').onclick = () => show('home');
 $('me').value = me.name; drawFan(); drawMute();

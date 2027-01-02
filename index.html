@@ -9,7 +9,7 @@
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Karantina:wght@400;700&display=swap">
-<link rel="stylesheet" href="style.css?v=30">
+<link rel="stylesheet" href="style.css?v=31">
 <script>
 /* Runs before everything, in old-style code: keeps early taps, and says on the screen when something did not load */
 var READY = false, EARLY = null;
@@ -77,6 +77,7 @@ document.addEventListener('click', function (e) {
       <button type="button" class="second" data-tell="joke" data-en="I have a joke">יש לי בדיחה</button>
       <button type="button" class="second" data-tell="bug" data-en="Report or feedback">דיווח או חוות דעת</button>
     </div>
+    <button id="photo" type="button" class="second" data-en="I have a mushroom photo" hidden>יש לי תמונה של פטרייה</button>
     <p class="by" data-en="Game idea and development: Nitzan Bar Shmuel<br>Jokes: Nitzan and Claude, two spores that fused into one mycelium">רעיון ופיתוח המשחק: ניצן בר שמואל<br>בדיחות: ניצן וקלוד, שני נבגים שהתאחדו לתפטיר אחד</p>
   </div>
 </main>
@@ -114,6 +115,8 @@ document.addEventListener('click', function (e) {
 
 <main id="book" hidden>
   <header><h2 id="bookt"></h2><button id="bookx" class="second" data-en="Back">חזרה</button></header>
+  <label class="field" for="find"><span data-en="Find a mushroom">חיפוש פטרייה</span><input id="find" type="search" autocomplete="off" placeholder="שם בעברית או בלטינית" data-en-ph="Latin or Hebrew name"></label>
+  <p id="nofind" class="msg" role="status"></p>
   <p class="lead" data-en="In the season strip, dark green marks the main months and light green the months when it is seen less.">בלוח העונה, ירוק כהה הוא החודשים העיקריים, וירוק בהיר החודשים שבהם היא מופיעה פחות.</p>
   <div id="pages"></div>
   <h3 data-en="Way of life">אורח חיים</h3>
@@ -177,6 +180,25 @@ document.addEventListener('click', function (e) {
   </form>
 </dialog>
 
+<dialog id="ph" aria-labelledby="pht">
+  <form id="phform" novalidate>
+    <h2 id="pht" data-en="Send a mushroom photo">שליחת תמונה של פטרייה</h2>
+    <label class="field" for="phfind"><span data-en="Which mushroom?">איזו פטרייה?</span><input id="phfind" type="search" autocomplete="off" placeholder="מתחילים לכתוב את השם" data-en-ph="Start typing the name"></label>
+    <div id="phlist"></div>
+    <label class="field" for="phfile"><span data-en="The photo">התמונה</span><input id="phfile" type="file" accept="image/jpeg,image/png,image/webp"></label>
+    <p class="hint" data-en="The original from your camera, at least 1200 pixels on the short side. The location saved in the photo is not sent.">המקור מהמצלמה, לפחות 1200 פיקסלים בצד הקצר. המיקום ששמור בתוך התמונה לא נשלח.</p>
+    <img id="phview" alt="" hidden>
+    <label class="field" for="phby"><span data-en="Your name, for the credit">השם שלך לקרדיט</span><input id="phby" maxlength="40" autocomplete="name"></label>
+    <label class="field" for="phmail"><span data-en="Email">מייל</span><input id="phmail" type="email" maxlength="120" autocomplete="email" dir="ltr"></label>
+    <p class="hint" data-en="Only Nitzan sees your email. If we want to use the photo in an educational or scientific project, we will write and ask you first.">רק ניצן רואה את המייל. אם נרצה להשתמש בתמונה בפרויקט חינוכי או מדעי, נכתוב לך ונבקש אישור קודם.</p>
+    <label class="tick"><input id="phok" type="checkbox"><span data-en="I took this photo, and it may be shown in the game with my name.">צילמתי את התמונה בעצמי, ומותר להציג אותה במשחק עם השם שלי.</span></label>
+    <input id="phweb" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <p id="phmsg" class="msg" role="status"></p>
+    <button id="phsend" class="big" data-en="Send">שליחה</button>
+    <button type="button" id="phx" class="plain" data-en="Close">סגירה</button>
+  </form>
+</dialog>
+
 <script src="mushrooms.js?v=54"></script>
 <script src="cards.js?v=9"></script>
 <script src="cards_en.js?v=9"></script>
@@ -186,8 +208,9 @@ document.addEventListener('click', function (e) {
 <script src="draw.js?v=43"></script>
 <script src="net.js?v=8"></script>
 <script src="feedback.js?v=3"></script>
+<script src="photos.js?v=1"></script>
 <script src="sources.js?v=7"></script>
-<script src="app.js?v=62"></script>
+<script src="app.js?v=63"></script>
 <script src="vendor/qrcode.js" async></script>
 <script src="vendor/mqtt.min.js" async></script>
 </body>
