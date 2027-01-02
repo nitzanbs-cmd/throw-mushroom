@@ -222,4 +222,4 @@ dialog.old[open] { display:block; position:fixed; z-index:50; margin:0; top:50%;
 #trouble { position:fixed; z-index:60; left:10px; right:10px; bottom:10px; padding:12px; background:#a81616; color:#fff; border-radius:12px; font-size:15px; }
 
 #srcs summary { cursor:pointer; font-weight:700; padding:8px 0; } #srcs ul { list-style:none; margin:0; padding:0; display:grid; gap:8px; } #srcs li { overflow-wrap:anywhere; line-height:1.6; } #srcs li b { display:block; }
-#srcs a { unicode-bidi:isolate; }
+#srcs a { unicode-bidi:plaintext; }
