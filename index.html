@@ -9,7 +9,28 @@
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Karantina:wght@400;700&display=swap">
-<link rel="stylesheet" href="style.css?v=27">
+<link rel="stylesheet" href="style.css?v=28">
+<script>
+/* Runs before everything, in old-style code: keeps early taps, and says on the screen when something did not load */
+var READY = false, EARLY = null;
+function trouble(t) {
+  var b = document.getElementById('trouble');
+  if (!b) { b = document.createElement('button'); b.id = 'trouble'; b.onclick = function () { location.reload(); }; document.body.appendChild(b); }
+  b.textContent = 'משהו לא נטען. נגיעה כאן מנסה שוב. / Something did not load. Tap to retry. (' + t + ')';
+}
+window.addEventListener('error', function (e) {
+  var f = e.target && e.target.tagName === 'SCRIPT' ? e.target.src : e.filename || '';
+  if (!f || f.indexOf(location.host) < 0 || /ResizeObserver/.test(e.message || '')) return;
+  trouble(f.split('/').pop() + (e.message ? ' ' + e.lineno + ': ' + e.message : ''));
+}, true);
+document.addEventListener('click', function (e) {
+  var b = e.target;
+  while (b && b.tagName !== 'BUTTON') b = b.parentNode;
+  if (READY || !b || b.id === 'trouble') return;
+  e.preventDefault(); EARLY = b;
+  document.getElementById('homemsg').textContent = 'רגע, המשחק עוד נטען… / Loading…';
+}, true);
+</script>
 </head>
 <body>
 <div id="forest" aria-hidden="true"></div>
@@ -156,8 +177,6 @@
   </form>
 </dialog>
 
-<script src="vendor/mqtt.min.js"></script>
-<script src="vendor/qrcode.js"></script>
 <script src="mushrooms.js?v=49"></script>
 <script src="cards.js?v=4"></script>
 <script src="cards_en.js?v=4"></script>
@@ -167,6 +186,8 @@
 <script src="draw.js?v=43"></script>
 <script src="net.js?v=8"></script>
 <script src="feedback.js?v=3"></script>
-<script src="app.js?v=59"></script>
+<script src="app.js?v=60"></script>
+<script src="vendor/qrcode.js" async></script>
+<script src="vendor/mqtt.min.js" async></script>
 </body>
 </html>

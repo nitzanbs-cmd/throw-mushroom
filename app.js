@@ -1,5 +1,11 @@
 {
 const $ = id => document.getElementById(id);
+// Older phones have no <dialog>: open and close it by hand
+if (!document.createElement('dialog').showModal) document.querySelectorAll('dialog').forEach(d => {
+  d.classList.add('old'); d.open = false;
+  d.showModal = () => { d.open = true; d.setAttribute('open', ''); };
+  d.close = () => { if (!d.open) return; d.open = false; d.removeAttribute('open'); d.dispatchEvent(new Event('close')); };
+});
 const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 const store = {
   get(k) { try { return JSON.parse(localStorage.getItem('fr.' + k)); } catch { return null; } },
@@ -424,8 +430,14 @@ const drawMute = () => { $('mute').textContent = mute ? T('שקט', 'Muted') : T
 $('mute').onclick = () => { mute = !mute; store.set('mute', mute); drawMute(); };
 
 /* ---------- room ---------- */
+let roomWait = 0;
 const link = () => location.origin + location.pathname + (UI === 'en' ? '?en' : '') + '#' + code;
 function enterRoom(c, host) {
+  if (typeof mqtt === 'undefined' || typeof qrcode === 'undefined') {       // needed only for rooms, so they load last
+    $('homemsg').textContent = T('רגע, פותחים את החדר…', 'One moment, opening the room…');
+    clearTimeout(roomWait); roomWait = setTimeout(() => { if (!solo && !$('home').hidden) enterRoom(c, host); }, 200); return;
+  }
+  $('homemsg').textContent = '';
   code = c; solo = false; G = null; seen = ''; handKey = ''; online = false; people.forEach(m => m.clear());
   me.at = Date.now(); history.replaceState(null, '', '#' + c);
   try { sessionStorage.setItem('fr.room', c); } catch {}
@@ -512,4 +524,6 @@ if (hash()) {
   else $('homemsg').textContent = T(`הוזמנת לחדר ${hash()}. כותבים שם ולוחצים כניסה.`, `You're invited to room ${hash()}. Write your name and press Join.`);
 }
 addEventListener('hashchange', () => { if (!net && hash()) $('code').value = hash(); });
+READY = true;
+if (EARLY) { if (!hash()) $('homemsg').textContent = ''; EARLY.click(); EARLY = null; }   // a tap from before the game was ready
 }
