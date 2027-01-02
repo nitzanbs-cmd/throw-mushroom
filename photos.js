@@ -94,8 +94,9 @@ globalThis.fillShots = () => document.querySelectorAll('.shots').forEach(box => 
       const f = document.createElement('figure'), c = document.createElement('figcaption'); c.textContent = T('טוענים…', 'Loading…'); f.append(c); box.append(f);
       try {
         const r = await (await fetch(BACKEND + '?what=photo&id=' + encodeURIComponent(p.id))).json();
-        if (!/^data:image\/jpeg;base64,/.test(r.src)) throw 0;
-        const i = new Image(); i.src = r.src; i.alt = ''; f.prepend(i); c.textContent = T('צילום: ', 'Photo: ') + p.by;
+        if (!/^https:\/\/lh3\.googleusercontent\.com\/d\/[\w-]+=w1200$/.test(r.src)) throw 0;
+        const i = new Image(); i.alt = ''; i.referrerPolicy = 'no-referrer';
+        await new Promise((ok, no) => { i.onload = ok; i.onerror = no; i.src = r.src; }); f.prepend(i); c.textContent = T('צילום: ', 'Photo: ') + p.by;
       } catch { c.textContent = T('התמונה לא נטענה.', 'The photo did not load.'); }
     });
   };
