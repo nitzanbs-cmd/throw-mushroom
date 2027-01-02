@@ -231,3 +231,33 @@ dialog.old[open] { display:block; position:fixed; z-index:50; margin:0; top:50%;
 .tick { display:flex; gap:10px; align-items:flex-start; } .tick input { width:24px !important; height:24px; min-height:0 !important; flex:none; padding:0 !important; margin:2px 0 0; }
 #phweb { position:absolute; width:1px !important; height:1px; min-height:0 !important; padding:0 !important; border:0; opacity:0; pointer-events:none; }
 .shots { grid-column:1/-1; padding:0 16px 14px; display:grid; gap:10px; grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr)); } .shots figure { margin:0; } .shots img { display:block; width:100%; border-radius:10px; } .shots figcaption { font-size:15px; margin-top:4px; }
+
+/* one look for everything: an old botanical plate */
+:root { --red:#9a1a10; --wine:#7a1d12; --gold:#cbb592; --blue:#557236; --serif:"Frank Ruhl Libre", "Times New Roman", serif; }
+h1, h2, #big, .code b, .lead b, .info h3, .info h4, #book h3 { font-family:var(--serif); line-height:1.12; }
+#home h1 { font-size:clamp(38px,11.4vw,72px); font-weight:900; text-align:center; color:var(--wine); padding-bottom:12px; border-bottom:3px double var(--gold); }
+.lead b { font:700 clamp(21px,6vw,27px)/1.25 var(--serif); }
+#life b { font:inherit; font-weight:700; }
+.rules h2 { font-size:23px; color:var(--wine); }
+body { font-weight:400; } legend, .field > span, #join label { font-weight:600; }
+.form, #lobby { border-color:var(--gold); border-radius:8px; background:#fffdf6f0; outline:1px solid #cbb59280; outline-offset:-7px; padding:24px 20px; }
+button, .btn, fieldset span, input:not([type=radio]):not([type=checkbox]), select, textarea { border:1px solid var(--gold) !important; border-radius:6px; }
+.second, .form .second, #lobby .second, fieldset span { background:#fbf3df; font-weight:600; color:var(--ink); }
+.form input:not([type=radio]), input[type=search], textarea, select { background:#fffefa; }
+fieldset input:checked + span { background:var(--blue); border-color:#435b2a !important; color:#fff; }
+.big { background:var(--red); border-color:#5f130b !important; color:#fff; font-family:var(--serif); font-size:23px; box-shadow:inset 0 0 0 3px var(--red), inset 0 0 0 4px #ffffff59; }
+.plain { border-color:transparent !important; }
+dialog { border:1px solid var(--gold); border-radius:8px; }
+#book h2 { font-size:34px; color:var(--wine); font-weight:900; } #book > header { border-bottom:3px double var(--gold); padding-bottom:10px; }
+.info h3 { font-size:26px !important; font-weight:700; } .info header > i { font-family:var(--serif); } .info h4 { font-size:18px; } .year h4 { font-size:14px; }
+.card .nm { font-family:var(--serif); font-weight:700; }
+#big { font-size:clamp(25px,7.6vw,54px); font-weight:900; } #big.long { font-size:clamp(21px,6.2vw,30px) !important; }
+#lobby h2, #ewho, #ttitle, #bt { font-size:36px; color:var(--wine); } .code b { font-size:46px; }
+.corner { border-width:1px !important; }
+#game { font-weight:600; }
+/* long results fit the box on phones */
+@media (max-width:699px) and (orientation:portrait) {
+  #call:not([data-s=go]) #big { font-size:22px !important; line-height:1.05; } #call:not([data-s=go]) #sub { font-size:14px; line-height:1.2; } #call { padding-block:6px; }
+}
+@media (max-width:699px) and (orientation:portrait) and (max-height:740px) { #call:not([data-s=go]) #big { font-size:20px !important; } #call #big { font-size:24px; } #call #big.long { font-size:20px !important; } #call[data-s=thrown] #sub { font-size:13px; } #call #next { min-height:40px; margin:0; } }
+#mine.joke { background:#fae3a0; border:1px solid #c79a3c; } .card .nm.la { letter-spacing:-.02em; } #fan .nm.la { font-size:clamp(10px,2.8vw,14px); }
