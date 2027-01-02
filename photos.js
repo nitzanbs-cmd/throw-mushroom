@@ -7,7 +7,7 @@ const shotsFor = id => PHOTOS.filter(p => p.m === id);
 {
 const $ = id => document.getElementById(id);
 const nameOf = m => UI === 'en' ? m.la : m.he;
-const SHORT = 1200, LONG = 4000;      // the smallest short side we accept, and the longest side we send
+const SHORT = 2000, LONG = 4000;      // the smallest short side we accept, and the longest side we send
 let kind = null, file = null, nonce = '', busy = false;
 const fresh = () => nonce = Math.random().toString(36).slice(2) + Date.now().toString(36);
 const say = t => $('phmsg').textContent = t;
