@@ -509,7 +509,7 @@ const infoCard = (m, i) => {
 <div class="year"><h4>${T('עונה', 'Season')}</h4>${[8, 9, 10, 11, 0, 1, 2, 3, 4, 5, 6, 7].map(k => `<span class="s${SEASON[m.id][k]}" title="${MONTHS[k]}"><u>${MONTHS[k]}</u><em>${k + 1}</em></span>`).join('')}</div></article>`;
 };
 const byName = () => [...MUSHROOMS].sort((a, b) => UI === 'en' ? a.la.localeCompare(b.la, 'en') : a.he.localeCompare(b.he, 'he'));
-const sourceRow = m => `<li><b>${UI === 'en' ? `<i>${m.la}</i>` : m.he}</b> ${SOURCES[m.id].map(([k, u]) => `<a href="${u}" target="_blank" rel="noopener">${[].concat(SOURCE_NAMES[k])[UI === 'en' ? 1 : 0] || SOURCE_NAMES[k]}</a>`).join(', ')}</li>`;
+const sourceRow = m => `<li><b>${UI === 'en' ? `<i>${m.la}</i>` : m.he}</b> ${SOURCES[m.id].map(([k, u, who]) => `<a href="${u}" target="_blank" rel="noopener">${[].concat(SOURCE_NAMES[k])[UI === 'en' ? 1 : 0] || SOURCE_NAMES[k]}${who ? `: <bdi>${who}</bdi>` : ''}</a>`).join(', ')}</li>`;
 $('album').onclick = () => {
   $('bookt').textContent = MUSHROOMS.length + T(' הפטריות', ' mushrooms');
   $('pages').innerHTML = byName().map(infoCard).join('');
