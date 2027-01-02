@@ -35,7 +35,7 @@ const SOURCES = {
   433: [["il","https://mushrooms.org.il/item/433"],["ns","https://www.naturespot.org/species/soft-puffball-0"],["tt","http://10000thingsofthepnw.com/2021/11/12/lycoperdon-molle/"],["inat","https://www.inaturalist.org/taxa/118130"]],
   439: [["il","https://mushrooms.org.il/item/439"],["p","https://pmc.ncbi.nlm.nih.gov/articles/PMC13608812/","Karabıyık 2026"],["amb","http://www.ambpesaro.it/portfolio-item/lyophyllum-littorale/"],["inat","https://www.inaturalist.org/taxa/824720"]],
   446: [["il","https://mushrooms.org.il/item/446"],["amb","http://www.ambpesaro.it/portfolio-item/macrolepiota-excoriata/"],["fn","https://www.first-nature.com/fungi/macrolepiota-excoriata.php"],["inat","https://www.inaturalist.org/taxa/334321"]],
-  485: [["il","https://mushrooms.org.il/item/485"]],
+  485: [["il","https://mushrooms.org.il/item/485"],["p","https://doi.org/10.1560/IJPS.56.4.315","Masaphy 2008"]],
   502: [["il","https://mushrooms.org.il/item/502"],["mn","https://mycena.no/seynesii.htm"],["ar","https://www.aranzadi.eus/buscador-micologico/ficha/1-1-003.02.83.07.16.00?from=gallery"],["inat","https://www.inaturalist.org/taxa/733189"]],
   523: [["il","https://mushrooms.org.il/item/523"],["amb","http://www.ambpesaro.it/portfolio-item/omphalotus-olearius/"],["me","https://www.mushroomexpert.com/omphalotus_olearius.html"],["fn","https://www.first-nature.com/fungi/omphalotus-olearius.php"],["inat","https://www.inaturalist.org/taxa/64021"]],
   566: [["il","https://mushrooms.org.il/item/566"],["amb","http://www.ambpesaro.it/portfolio-item/phallus-impudicus/"],["me","https://www.mushroomexpert.com/phallus_impudicus.html"],["fn","https://www.first-nature.com/fungi/phallus-impudicus.php"],["inat","https://www.inaturalist.org/taxa/54594"]],

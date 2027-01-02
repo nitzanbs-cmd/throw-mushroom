@@ -83,7 +83,7 @@ const MUSHROOMS = [
   M(180, 'דיואיתית מצויצת', 'Coprinus comatus', 'free ring scales bell white fringe pinkgills blackgills open sapro bulb'),
   M(409, 'אחלמית סגולה', 'Lepista nuda', 'notch purple conifer leaf open sapro browncap umbo bulb'),
   M(446, 'שמשיינית קלופת-שוליים', 'Macrolepiota excoriata', 'free ring bulb scales white umbo fringe whitegills open sapro browncap'),
-  M(485, 'גמצוצית חרוטית', 'Morchella conica', 'net bell sand browncap leaf burnt sapro'),
+  M(485, 'גמצוצית חרוטית', 'Morchella conica', 'net bell sand browncap leaf conifer burnt sapro'),
   M(523, 'טבורית הזית', 'Omphalotus olearius', 'decur funnel wood side orangecap orangegills leaf sapro browncap'),
   M(578, 'פסיפסית חולות', 'Pisolithus arrhizus', 'ball powder sand conifer leaf myco browncap'),
   M(686, 'שסועית מצויה', 'Schizophyllum commune', 'ear fan wood greycap conifer leaf sapro white browncap'),
